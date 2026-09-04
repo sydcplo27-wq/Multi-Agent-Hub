@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus — Aperçu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ---- Theme tokens copied verbatim from src/index.css ---- */
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(0.984 0.002 264);
+        --foreground: oklch(0.215 0.014 265);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.215 0.014 265);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.215 0.014 265);
+        --primary: oklch(0.49 0.176 265);
+        --primary-foreground: oklch(0.99 0 0);
+        --secondary: oklch(0.965 0.005 264);
+        --secondary-foreground: oklch(0.3 0.02 265);
+        --muted: oklch(0.965 0.005 264);
+        --muted-foreground: oklch(0.52 0.015 264);
+        --accent: oklch(0.955 0.012 264);
+        --accent-foreground: oklch(0.42 0.14 265);
+        --border: oklch(0.914 0.006 264);
+        --input: oklch(0.905 0.008 264);
+      }
+      .dark {
+        --background: oklch(0.165 0.012 264);
+        --foreground: oklch(0.96 0.004 264);
+        --card: oklch(0.21 0.013 264);
+        --card-foreground: oklch(0.96 0.004 264);
+        --secondary: oklch(0.27 0.014 264);
+        --secondary-foreground: oklch(0.96 0.004 264);
+        --muted: oklch(0.27 0.014 264);
+        --muted-foreground: oklch(0.72 0.008 264);
+        --accent: oklch(0.29 0.02 264);
+        --accent-foreground: oklch(0.85 0.08 264);
+        --border: oklch(1 0 0 / 10%);
+        --input: oklch(1 0 0 / 14%);
+        --primary: oklch(0.7 0.14 264);
+        --primary-foreground: oklch(0.18 0.02 264);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { color-scheme: light; }
+      html.dark { color-scheme: dark; }
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--background);
+        color: var(--foreground);
+        font-feature-settings: "cv11", "ss01";
+        -webkit-font-smoothing: antialiased;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .ic { width: 1.25rem; height: 1.25rem; display: inline-block; }
+      button { font-family: inherit; cursor: pointer; }
+
+      /* ---------- preview chrome (not part of the app design) ---------- */
+      .preview-bar {
+        position: fixed; z-index: 60; bottom: 14px; right: 14px;
+        display: flex; align-items: center; gap: 6px;
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 999px; padding: 5px 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+        font-size: 11px; color: var(--muted-foreground);
+      }
+      .preview-bar button {
+        border: 1px solid var(--border); background: var(--muted);
+        color: var(--foreground); font-size: 11px; font-weight: 600;
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .preview-bar button.active { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+      .preview-bar .sep { width: 1px; height: 14px; background: var(--border); }
+
+      /* ---------- shared ---------- */
+      .brand-mark { display: inline-block; border-radius: 9px; flex: 0 0 auto; }
+      .container { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 0.5rem; justify-content: center;
+        border-radius: calc(var(--radius) + 2px); font-size: 0.875rem; font-weight: 500;
+        padding: 0.5rem 1rem; border: 1px solid transparent; line-height: 1.25rem;
+        text-decoration: none; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+      .btn-primary:hover { opacity: 0.9; }
+      .btn-outline { background: transparent; border-color: var(--border); color: var(--foreground); }
+      .btn-outline:hover { background: var(--accent); color: var(--accent-foreground); }
+      .btn-lg { padding: 0.75rem 1.5rem; font-size: 0.9375rem; border-radius: calc(var(--radius) + 4px); }
+      .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; border-radius: calc(var(--radius)); }
+      .btn-ghost { background: transparent; color: color-mix(in oklch, var(--foreground) 80%, transparent); }
+      .btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+      .eyebrow {
+        font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.18em; color: var(--primary); text-align: center;
+      }
+      h2.section-title {
+        margin-top: 0.75rem; font-size: 1.875rem; font-weight: 700;
+        letter-spacing: -0.025em; text-align: center; line-height: 1.15;
+      }
+      @media (min-width: 640px) { h2.section-title { font-size: 2.25rem; } }
+
+      /* ---------- ambient background ---------- */
+      .ambient { position: absolute; inset: 0 0 auto 0; height: 560px; overflow: hidden; pointer-events: none; }
+      .ambient .glow1 {
+        position: absolute; left: 50%; top: -260px; width: 720px; height: 720px;
+        transform: translateX(-50%); border-radius: 50%;
+        background: color-mix(in oklch, var(--primary) 7%, transparent); filter: blur(72px);
+      }
+      .ambient .glow2 { position: absolute; left: 12%; top: 96px; width: 288px; height: 288px; border-radius: 50%; background: rgb(56 189 248 / 0.06); filter: blur(64px); }
+      .ambient .glow3 { position: absolute; right: 10%; top: 160px; width: 320px; height: 320px; border-radius: 50%; background: color-mix(in oklch, oklch(0.62 0.2 285) 7%, transparent); filter: blur(64px); }
+      .ambient .grid {
+        position: absolute; inset: 0; opacity: 0.5;
+        background-image: radial-gradient(color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px);
+        background-size: 28px 28px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+      }
+
+      /* ---------- landing: header ---------- */
+      .l-header {
+        position: relative; z-index: 10; height: 64px;
+        display: flex; align-items: center; justify-content: space-between;
+        max-width: 72rem; margin: 0 auto; padding: 0 1.5rem;
+      }
+      .l-header .brand { display: inline-flex; align-items: center; gap: 0.625rem; background: none; border: 0; }
+      .l-header .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -0.025em; }
+      .l-header .actions { display: flex; align-items: center; gap: 0.5rem; }
+
+      /* ---------- landing: hero ---------- */
+      .hero {
+        position: relative; z-index: 10; display: grid; align-items: center; gap: 3.5rem;
+        max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem 5rem;
+      }
+      @media (min-width: 1024px) { .hero { grid-template-columns: 1.02fr 0.98fr; gap: 2.5rem; padding-top: 4rem; } }
+      .hero-copy { max-width: 36rem; }
+      .pill-badge {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        border: 1px solid var(--border); background: var(--card);
+        border-radius: 999px; padding: 0.25rem 0.75rem;
+        font-size: 0.75rem; font-weight: 500; color: color-mix(in oklch, var(--foreground) 80%, transparent);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+      }
+      .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+      .dot-green { background: #10b981; }
+      .hero h1 {
+        margin-top: 1.5rem; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.025em;
+        line-height: 1.08;
+      }
+      @media (min-width: 640px) { .hero h1 { font-size: 3rem; } }
+      .hero h1 .underline-wrap { position: relative; white-space: nowrap; }
+      .hero h1 svg { position: absolute; bottom: -6px; left: 0; width: 100%; color: var(--primary); }
+      .hero p.sub {
+        margin-top: 1.5rem; font-size: 0.9375rem; line-height: 1.75;
+        color: var(--muted-foreground);
+      }
+      @media (min-width: 640px) { .hero p.sub { font-size: 1.125rem; line-height: 2; } }
+      .hero .cta-row { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+      .stats {
+        margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, auto);
+        gap: 1.5rem; max-width: 28rem;
+      }
+      .stats .value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+      .stats .label { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
+
+      /* chat mock */
+      .hero-visual { position: relative; }
+      .chat-mock {
+        width: 100%; overflow: hidden; border-radius: 1.5rem;
+        border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+        background: var(--card); box-shadow: 0 20px 50px -12px color-mix(in oklch, oklch(0.49 0.176 265) 5%, transparent);
+      }
+      .chat-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--border); background: color-mix(in oklch, var(--card) 70%, transparent); }
+      .chat-head .who { min-width: 0; flex: 1; }
+      .chat-head .who .name { font-size: 0.875rem; font-weight: 600; line-height: 1.25; }
+      .chat-head .who .meta { font-size: 0.75rem; color: var(--muted-foreground); }
+      .status-chip {
+        display: inline-flex; align-items: center; gap: 0.375rem;
+        border: 1px solid var(--border); background: var(--card);
+        border-radius: 999px; padding: 0.25rem 0.625rem;
+        font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground);
+      }
+      .chat-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+      .row { display: flex; align-items: flex-end; gap: 0.5rem; }
+      .row.user { flex-direction: row-reverse; }
+      .mark-sm { width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; flex: 0 0 auto; }
+      .bubble {
+        max-width: 85%; border-radius: 1rem; padding: 0.625rem 1rem;
+        font-size: 0.8125rem; line-height: 1.6;
+        border: 1px solid var(--border); background: var(--card);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+      }
+      .bubble.agent { border-bottom-left-radius: 0.25rem; }
+      .bubble.user { background: var(--primary); color: var(--primary-foreground); border: 0; border-bottom-right-radius: 0.25rem; }
+      .receipt {
+        display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
+        border: 1px solid color-mix(in oklch, var(--primary) 20%, transparent);
+        background: color-mix(in oklch, var(--primary) 5%, transparent);
+        border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-size: 0.75rem;
+      }
+      .receipt .ok { color: var(--primary); }
+      .chat-composer { border-top: 1px solid var(--border); padding: 0.75rem 1rem; background: color-mix(in oklch, var(--card) 50%, transparent); }
+      .composer-box {
+        display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border);
+        background: var(--background); border-radius: 0.75rem; padding: 0.625rem 0.875rem;
+        font-size: 0.8125rem; color: var(--muted-foreground);
+      }
+      .send-btn {
+        margin-left: auto; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 0.5rem;
+        background: var(--primary); color: var(--primary-foreground);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .floating-card {
+        position: absolute; bottom: -20px; left: -16px; display: none;
+        border: 1px solid var(--border); background: var(--card); border-radius: 1rem;
+        padding: 0.75rem 1rem; box-shadow: 0 20px 40px -12px rgb(0 0 0 / 0.18);
+      }
+      @media (min-width: 640px) { .floating-card { display: block; } }
+      .avatar-stack { display: flex; }
+      .avatar-stack .av {
+        width: 1.5rem; height: 1.5rem; border-radius: 999px; display: inline-flex;
+        align-items: center; justify-content: center; font-size: 0.625rem; font-weight: 600;
+        border: 2px solid var(--card); margin-left: -6px; color: var(--foreground);
+      }
+      .avatar-stack .av:first-child { margin-left: 0; }
+      .avatar-stack .av:nth-child(1) { background: rgb(99 102 241 / 0.15); }
+      .avatar-stack .av:nth-child(2) { background: rgb(20 184 166 / 0.15); }
+      .avatar-stack .av:nth-child(3) { background: rgb(245 158 11 / 0.15); }
+      .floating-card .fc-text { font-size: 0.75rem; }
+      .floating-card .fc-text .t1 { font-weight: 500; }
+      .floating-card .fc-text .t2 { color: var(--muted-foreground); }
+
+      /* sections */
+      .how-section { position: relative; z-index: 10; border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent); border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent); background: color-mix(in oklch, var(--card) 40%, transparent); }
+      .how-section .inner, .features-section .inner { padding: 5rem 0; }
+      .cards-3 { margin-top: 3.5rem; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 768px) { .cards-3 { grid-template-columns: repeat(3, 1fr); } }
+      .step-card {
+        position: relative; overflow: hidden; border: 1px solid var(--border);
+        background: var(--card); border-radius: 1rem; padding: 1.5rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .step-card:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -12px color-mix(in oklch, oklch(0.49 0.176 265) 4%, transparent); }
+      .step-card .top { display: flex; align-items: center; justify-content: space-between; }
+      .icon-tile {
+        width: 2.75rem; height: 2.75rem; border-radius: 0.75rem;
+        background: color-mix(in oklch, var(--primary) 10%, transparent);
+        color: var(--primary); display: inline-flex; align-items: center; justify-content: center;
+      }
+      .step-card:hover .icon-tile { background: var(--primary); color: var(--primary-foreground); }
+      .step-card .num { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.025em; color: var(--border); }
+      .step-card h3 { margin-top: 1.25rem; font-size: 1rem; font-weight: 600; }
+      .step-card p { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; color: var(--muted-foreground); }
+      .cards-5 { margin-top: 3.5rem; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 640px) { .cards-5 { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .cards-5 { grid-template-columns: repeat(3, 1fr); } }
+      .feat-card { border: 1px solid var(--border); background: var(--card); border-radius: 1rem; padding: 1.5rem; }
+      .feat-card .ic { color: var(--primary); }
+      .feat-card h3 { margin-top: 1rem; font-size: 0.9375rem; font-weight: 600; }
+      .feat-card p { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; color: var(--muted-foreground); }
+
+      .cta-section { position: relative; z-index: 10; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+      .cta-panel {
+        position: relative; overflow: hidden; border-radius: 1.5rem; text-align: center;
+        padding: 3.5rem 2rem; background: var(--primary); color: var(--primary-foreground);
+        box-shadow: 0 25px 60px -15px color-mix(in oklch, oklch(0.49 0.176 265) 20%, transparent);
+      }
+      .cta-panel .glow { position: absolute; top: -96px; left: 50%; transform: translateX(-50%); width: 560px; height: 256px; border-radius: 999px; background: color-mix(in oklch, white 10%, transparent); filter: blur(56px); }
+      .cta-panel .inner { position: relative; }
+      .cta-panel h2 { font-size: 1.875rem; font-weight: 700; letter-spacing: -0.025em; }
+      @media (min-width: 640px) { .cta-panel h2 { font-size: 2.25rem; } }
+      .cta-panel p { margin: 1rem auto 0; max-width: 36rem; font-size: 0.875rem; line-height: 1.6; opacity: 0.85; }
+      @media (min-width: 640px) { .cta-panel p { font-size: 1rem; line-height: 1.75; } }
+      .cta-panel .btn-secondary {
+        margin-top: 2rem; background: var(--card); color: var(--card-foreground);
+      }
+      .cta-panel .btn-secondary:hover { background: color-mix(in oklch, var(--card) 90%, transparent); }
+      .l-footer { position: relative; z-index: 10; border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent); }
+      .l-footer .inner { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; }
+      @media (min-width: 640px) { .l-footer .inner { flex-direction: row; } }
+      .l-footer .brand { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; font-weight: 600; letter-spacing: -0.025em; }
+      .l-footer .tag { font-size: 0.75rem; color: var(--muted-foreground); }
+
+      /* ---------- dashboard mock ---------- */
+      .dash { display: none; height: 100dvh; flex-direction: column; overflow: hidden; background: var(--background); color: var(--foreground); }
+      .dash.active { display: flex; }
+      .landing.active { display: block; }
+      .landing { display: none; position: relative; }
+      @media (min-width: 700px) { .landing { display: block; } }
+      body.view-landing .landing { display: block; }
+      body.view-dash .landing { display: none; }
+      body.view-dash .dash { display: flex; }
+      .topbar {
+        height: 56px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+        background: color-mix(in oklch, var(--card) 60%, transparent); padding: 0 1rem;
+      }
+      .topbar .brand { display: inline-flex; align-items: center; gap: 0.625rem; }
+      .topbar .who-chip { display: inline-flex; align-items: center; gap: 0.5rem; border: 0; background: none; font-size: 0.875rem; font-weight: 500; }
+      .avatar-ini {
+        width: 1.75rem; height: 1.75rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.75rem; font-weight: 600; background: color-mix(in oklch, var(--primary) 10%, transparent); color: var(--primary);
+      }
+      .dash-body { display: flex; min-height: 0; flex: 1; }
+      .rail {
+        width: 280px; flex: 0 0 auto; display: flex; flex-direction: column;
+        border-right: 1px solid var(--border); background: color-mix(in oklch, var(--secondary) 60%, transparent);
+      }
+      @media (max-width: 899px) { .rail { display: none; } }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1rem 0.5rem; }
+      .panel-title { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.025em; }
+      .panel-title .ic { color: color-mix(in oklch, var(--foreground) 70%, transparent); }
+      .link-new { display: inline-flex; align-items: center; gap: 0.25rem; border: 0; background: none; font-size: 0.75rem; font-weight: 500; color: var(--primary); }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0 1rem 0.75rem; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 0.375rem; border: 1px solid transparent;
+        border-radius: 999px; padding: 0.25rem 0.625rem; font-size: 0.6875rem; font-weight: 500;
+        color: var(--muted-foreground); background: transparent;
+      }
+      .chip.active { border-color: color-mix(in oklch, var(--foreground) 15%, transparent); background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+      .chip .n { font-variant-numeric: tabular-nums; }
+      .chip.active .n { color: var(--muted-foreground); }
+      .dot-indigo { background: #6366f1; }
+      .dot-emerald { background: #10b981; }
+      .dot-zinc { background: #a1a1aa; }
+      .roster { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .agent-row {
+        position: relative; overflow: hidden; display: flex; align-items: flex-start; gap: 0.625rem;
+        border: 1px solid var(--border); background: var(--card); border-radius: 0.75rem; padding: 0.75rem;
+      }
+      .agent-row.working { border-color: color-mix(in oklch, var(--primary) 30%, transparent); box-shadow: 0 1px 2px color-mix(in oklch, oklch(0.49 0.176 265) 4%, transparent); }
+      .agent-row.paused { opacity: 0.75; }
+      .agent-av { position: relative; margin-top: 2px; flex: 0 0 auto; }
+      .agent-av .ini {
+        width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.8125rem; font-weight: 600;
+      }
+      .tone-indigo { background: rgb(99 102 241 / 0.12); color: rgb(67 56 202); }
+      .tone-teal { background: rgb(20 184 166 / 0.12); color: rgb(13 148 136); }
+      .tone-amber { background: rgb(245 158 11 / 0.12); color: rgb(217 119 6); }
+      .dark .tone-indigo { color: rgb(165 180 252); }
+      .dark .tone-teal { color: rgb(94 234 212); }
+      .dark .tone-amber { color: rgb(253 230 138); }
+      .status-dot {
+        position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px;
+        border-radius: 999px; border: 2px solid var(--card);
+      }
+      .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      .agent-row .a-name { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      .agent-row .a-name .nm { font-size: 0.875rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+      .tag-on-task {
+        display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px;
+        background: color-mix(in oklch, var(--primary) 10%, transparent); padding: 0.125rem 0.5rem;
+        font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary);
+      }
+      .tag-on-task .dot { width: 4px; height: 4px; background: var(--primary); }
+      .agent-row .a-role { margin-top: 2px; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .agent-row .a-desc { margin-top: 4px; font-size: 0.6875rem; color: color-mix(in oklch, var(--muted-foreground) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; pointer-events: none; }
+      .prog i { position: absolute; top: 0; left: 0; height: 100%; width: 25%; border-radius: 999px; background: color-mix(in oklch, var(--primary) 70%, transparent); animation: slide 1.5s linear infinite; }
+      @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(500%); } }
+      .orders-panel {
+        height: 232px; flex: 0 0 auto; display: flex; flex-direction: column;
+        border-top: 1px solid var(--border);
+      }
+      .order-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.625rem 0.75rem; }
+      .order-row { display: flex; align-items: flex-start; gap: 0.625rem; border-radius: 0.75rem; padding: 0.5rem; }
+      .order-row:hover { background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+      .order-row .mini-av { width: 2rem; height: 2rem; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 600; margin-top: 2px; }
+      .order-row .o-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+      .order-row .o-who { font-size: 0.8125rem; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .order-row .o-when { font-size: 0.625rem; color: color-mix(in oklch, var(--muted-foreground) 80%, transparent); flex: 0 0 auto; }
+      .order-row .o-ins { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .conv-head { height: 56px; flex: 0 0 auto; display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid color-mix(in oklch, var(--border) 80%, transparent); background: color-mix(in oklch, var(--card) 50%, transparent); padding: 0 1.25rem; }
+      .conv-head .who { flex: 1; min-width: 0; }
+      .conv-head .name { font-size: 0.875rem; font-weight: 600; line-height: 1.25; }
+      .conv-head .meta { font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .thread { flex: 1; min-height: 0; overflow-y: auto; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 48rem; margin: 0 auto; width: 100%; }
+      .msg { display: flex; align-items: flex-end; gap: 0.625rem; }
+      .msg.user { flex-direction: row-reverse; }
+      .thread .whoav { width: 1.75rem; height: 1.75rem; flex: 0 0 auto; }
+      .msg .bubble { max-width: 78%; }
+      .msg .meta-line { margin-top: 0.375rem; padding: 0 0.25rem; font-size: 0.6875rem; color: var(--muted-foreground); }
+      .composer-wrap { flex: 0 0 auto; border-top: 1px solid color-mix(in oklch, var(--border) 80%, transparent); background: color-mix(in oklch, var(--background) 80%, transparent); padding: 1rem 1.25rem; }
+      .composer-inner { max-width: 48rem; margin: 0 auto; }
+      .composer-input {
+        display: flex; align-items: flex-end; gap: 0.5rem; border: 1px solid var(--border);
+        background: var(--card); border-radius: 1rem; padding: 0.5rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+      }
+      .composer-input .ph { flex: 1; min-width: 0; background: none; border: 0; padding: 0.375rem 0.5rem; font-size: 0.875rem; color: var(--muted-foreground); font-family: inherit; }
+      .send-solid { width: 2rem; height: 2rem; flex: 0 0 auto; border: 0; border-radius: 0.75rem; background: var(--primary); color: var(--primary-foreground); display: inline-flex; align-items: center; justify-content: center; }
+      .composer-hint { margin-top: 0.375rem; padding: 0 0.25rem; text-align: center; font-size: 0.6875rem; color: var(--muted-foreground); }
+      .composer-hint .ic { width: 0.75rem; height: 0.75rem; margin-right: 0.25rem; vertical-align: -1px; }
+      .empty-copy { text-align: center; padding: 1.5rem 0 0.5rem; }
+      .empty-copy h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; margin-top: 1rem; }
+      .empty-copy p { margin-top: 0.5rem; max-width: 28rem; margin-left: auto; margin-right: auto; font-size: 0.875rem; line-height: 1.5rem; color: var(--muted-foreground); }
+      .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+      .suggestion {
+        border: 1px solid var(--border); background: var(--card); border-radius: 999px;
+        padding: 0.375rem 0.875rem; font-size: 0.8125rem; color: color-mix(in oklch, var(--foreground) 80%, transparent);
+      }
+      .suggestion:hover { border-color: color-mix(in oklch, var(--primary) 40%, transparent); background: var(--accent); }
+
+      /* ---------- agents IA view (simulation du backend Python) ---------- */
+      .agents { display: none; height: 100dvh; flex-direction: column; overflow: hidden; background: var(--background); color: var(--foreground); }
+      body.view-agents .agents { display: flex; }
+      body.view-agents .landing { display: none; }
+      body.view-agents .dash { display: none; }
+      .ag-body { flex: 1; min-height: 0; display: flex; }
+      .ag-rail {
+        width: 300px; flex: 0 0 auto; overflow-y: auto; padding: 1rem;
+        border-right: 1px solid var(--border);
+        background: color-mix(in oklch, var(--secondary) 60%, transparent);
+        display: flex; flex-direction: column; gap: .5rem;
+      }
+      @media (max-width: 1023px) { .ag-rail { display: none; } }
+      .ag-main { flex: 1; min-width: 0; overflow-y: auto; padding: 1.5rem; }
+      .ag-inner { max-width: 1080px; margin: 0 auto; }
+      .ag-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+      .ag-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
+      .ag-sub { margin-top: 2px; font-size: .8125rem; color: var(--muted-foreground); }
+      .ag-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+      .ag-grid { margin-top: 1.25rem; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 1100px) { .ag-grid { grid-template-columns: 1.55fr 1fr; } }
+      .ag-card { border: 1px solid var(--border); background: var(--card); border-radius: 1rem; overflow: hidden; }
+      .card-head { display: flex; align-items: center; gap: .5rem; padding: .875rem 1.125rem; border-bottom: 1px solid var(--border); }
+      .card-head h3 { font-size: .8125rem; font-weight: 600; letter-spacing: -0.01em; }
+      .card-head .ic { color: color-mix(in oklch, var(--foreground) 70%, transparent); }
+      .card-body { padding: 1.125rem; }
+      .ag-endpoint {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .6875rem; color: var(--muted-foreground);
+        background: var(--muted); border: 1px solid var(--border);
+        border-radius: .5rem; padding: .25rem .5rem; white-space: nowrap;
+      }
+      .ag-run-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+      .ag-label { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-foreground); }
+      .ag-input {
+        font-family: inherit; font-size: .8125rem; color: var(--foreground);
+        background: var(--background); border: 1px solid var(--border);
+        border-radius: calc(var(--radius) - 2px); padding: .375rem .625rem;
+      }
+      .ag-cat { width: 8.5rem; }
+      .ag-textarea {
+        margin-top: .75rem; width: 100%; resize: vertical; min-height: 84px;
+        font-family: inherit; font-size: .875rem; line-height: 1.5; color: var(--foreground);
+        background: var(--background); border: 1px solid var(--border);
+        border-radius: calc(var(--radius) - 2px); padding: .625rem .75rem;
+      }
+      .ag-textarea:focus, .ag-input:focus { outline: 2px solid color-mix(in oklch, var(--primary) 35%, transparent); border-color: color-mix(in oklch, var(--primary) 45%, transparent); }
+      .ag-presets { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .625rem; }
+      .ag-preset {
+        border: 1px solid var(--border); background: var(--card);
+        border-radius: 999px; padding: .25rem .625rem; font-size: .6875rem;
+        color: color-mix(in oklch, var(--foreground) 75%, transparent);
+      }
+      .ag-preset:hover { border-color: color-mix(in oklch, var(--primary) 40%, transparent); background: var(--accent); color: var(--accent-foreground); }
+      .ag-response { font-size: .8125rem; line-height: 1.65; }
+      .ag-response .md-h { margin: .875rem 0 .375rem; font-size: .8125rem; font-weight: 700; letter-spacing: -0.01em; }
+      .ag-response .md-h:first-child { margin-top: 0; }
+      .ag-response p { margin: .25rem 0; }
+      .ag-response ul { margin: 0 0 .625rem 1.15rem; }
+      .ag-response li { margin: .125rem 0; }
+      .ag-details { margin-top: .875rem; }
+      .ag-details summary { cursor: pointer; font-size: .75rem; font-weight: 600; color: var(--muted-foreground); user-select: none; }
+      .ag-details summary:hover { color: var(--foreground); }
+      .ag-json {
+        margin-top: .5rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .6875rem; line-height: 1.55; color: var(--muted-foreground);
+        background: var(--muted); border: 1px solid var(--border); border-radius: .625rem;
+        padding: .75rem; overflow-x: auto; white-space: pre;
+      }
+      .ag-empty { text-align: center; padding: 1.5rem 1rem; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.6; }
+      .ag-fleet { display: flex; flex-direction: column; gap: .5rem; }
+      .ag-agent-item {
+        border: 1px solid var(--border); background: var(--card);
+        border-radius: .75rem; padding: .75rem; position: relative; overflow: hidden;
+      }
+      .ag-agent-item.busy { border-color: color-mix(in oklch, var(--primary) 35%, transparent); box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 15%, transparent); }
+      .ag-agent-item.busy .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; }
+      .ag-agent-item.busy .prog i { position: absolute; top: 0; left: 0; height: 100%; width: 25%; border-radius: 999px; background: color-mix(in oklch, var(--primary) 70%, transparent); animation: slide 1.2s linear infinite; }
+      .ag-ver {
+        font-family: ui-monospace, monospace; font-size: .625rem; font-weight: 600;
+        color: var(--muted-foreground); border: 1px solid var(--border);
+        border-radius: 999px; padding: 0 .375rem;
+      }
+      .ag-progress-bar { margin-top: .5rem; height: 5px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+      .ag-progress-bar i { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s ease; }
+      .ag-progline { margin-top: .375rem; font-size: .625rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+      .ag-ghost { border: 1px dashed var(--border); border-radius: .75rem; padding: .625rem .75rem; font-size: .6875rem; line-height: 1.5; color: var(--muted-foreground); }
+      .ag-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .375rem 0; border-bottom: 1px dashed color-mix(in oklch, var(--border) 60%, transparent); }
+      .ag-kv:last-child { border-bottom: 0; }
+      .ag-kv .k { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-foreground); flex: 0 0 auto; }
+      .ag-kv .v { font-size: .8125rem; text-align: right; }
+      .ag-mrow { padding: .5rem 0; border-bottom: 1px dashed color-mix(in oklch, var(--border) 60%, transparent); }
+      .ag-mrow:last-child { border-bottom: 0; }
+      .ag-mrow .nm { font-size: .8125rem; font-weight: 600; }
+      .ag-mrow .v { font-size: .6875rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+      .ag-mchips { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .375rem; }
+      .ag-mchip {
+        font-size: .625rem; color: var(--muted-foreground);
+        border: 1px solid var(--border); border-radius: 999px; padding: .125rem .375rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .ag-events { max-height: 360px; overflow-y: auto; }
+      .ag-ev { display: flex; gap: .625rem; padding: .625rem .875rem; }
+      .ag-ev + .ag-ev { border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent); }
+      .ag-ev:hover { background: var(--muted); }
+      .ag-ev .ev-dot { width: 8px; height: 8px; border-radius: 999px; margin-top: 4px; flex: 0 0 auto; }
+      .ag-ev .ev-who { font-size: .75rem; font-weight: 600; }
+      .ag-ev .ev-type { font-size: .625rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-foreground); }
+      .ag-ev .ev-details { margin-top: 2px; font-size: .75rem; line-height: 1.45; color: var(--muted-foreground); }
+      .ag-ev .ev-when { font-size: .625rem; color: var(--muted-foreground); flex: 0 0 auto; padding-top: 2px; }
+      .ag-count {
+        margin-left: auto; background: var(--muted); border-radius: 999px; padding: .125rem .5rem;
+        font-size: .625rem; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums;
+      }
+      .dot-amber { background: #f59e0b; }
+      .dot-rose { background: #f43f5e; }
+      .dot-primary { background: var(--primary); }
+      .tone-rose { background: rgb(244 63 94 / 0.12); color: rgb(225 29 72); }
+      .dark .tone-rose { color: rgb(253 164 175); }
+      .tone-emerald { background: rgb(16 185 129 / 0.12); color: rgb(4 120 87); }
+      .dark .tone-emerald { color: rgb(110 231 183); }
+      .tone-sky { background: rgb(14 165 233 / 0.12); color: rgb(3 105 161); }
+      .dark .tone-sky { color: rgb(125 211 252); }
+      .tone-violet { background: rgb(139 92 246 / 0.12); color: rgb(109 40 217); }
+      .dark .tone-violet { color: rgb(196 181 253); }
+      .tone-orange { background: rgb(249 115 22 / 0.12); color: rgb(194 65 12); }
+      .dark .tone-orange { color: rgb(253 186 116); }
+
+      /* ---------- modale nouvel agent + utilitaires ---------- */
+      .hidden { display: none !important; }
+      .composer-input .ph:focus { outline: none; }
+      .modal-overlay {
+        position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+        background: rgb(0 0 0 / 0.45); padding: 1rem;
+      }
+      .modal {
+        width: 100%; max-width: 24rem; background: var(--card); color: var(--foreground);
+        border: 1px solid var(--border); border-radius: 1rem;
+        box-shadow: 0 25px 60px -15px rgb(0 0 0 / 0.3); overflow: hidden;
+      }
+      .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+      .modal-head h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
+      .modal-close { border: 0; background: none; font-size: 1.25rem; line-height: 1; color: var(--muted-foreground); padding: 0.25rem; }
+      .modal-close:hover { color: var(--foreground); }
+      .modal-body { padding: 1.25rem; }
+      .modal-label { display: block; margin-top: 0.75rem; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); }
+      .modal-label:first-child { margin-top: 0; }
+      .modal-input {
+        margin-top: 0.25rem; width: 100%; font-family: inherit; font-size: 0.875rem; color: var(--foreground);
+        background: var(--background); border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+        padding: 0.5rem 0.75rem;
+      }
+      .modal-input:focus { outline: 2px solid color-mix(in oklch, var(--primary) 35%, transparent); border-color: color-mix(in oklch, var(--primary) 45%, transparent); }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+    </style>
+  </head>
+  <body class="view-landing">
+    <!-- ============================= LANDING ============================= -->
+    <div class="landing">
+      <div class="ambient">
+        <div class="glow1"></div><div class="glow2"></div><div class="glow3"></div>
+        <div class="grid"></div>
+      </div>
+
+      <header class="l-header">
+        <button class="brand" id="btn-brand" type="button">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 64 64" role="img" aria-label="Nexus">
+            <rect width="64" height="64" rx="15" fill="#4f46e5" />
+            <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round">
+              <line x1="32" y1="32" x2="32" y2="19" />
+              <line x1="32" y1="32" x2="21.2" y2="43.2" />
+              <line x1="32" y1="32" x2="42.8" y2="43.2" />
+            </g>
+            <g fill="#ffffff">
+              <circle cx="32" cy="32" r="4.6" />
+              <circle cx="32" cy="19" r="3.1" />
+              <circle cx="21.2" cy="43.2" r="3.1" />
+              <circle cx="42.8" cy="43.2" r="3.1" />
+            </g>
+          </svg>
+          <span class="brand-name">Nexus</span>
+        </button>
+        <div class="actions">
+          <button id="btn-login" class="btn btn-ghost" type="button">Se connecter</button>
+          <button id="btn-open-dash" class="btn btn-primary" type="button">Ouvrir le tableau de bord <svg class="ic" style="width:1rem;height:1rem"><use href="#i-arrow-up-right" /></svg></button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="pill-badge"><span class="dot dot-green"></span>Votre salle de contrôle multi-agents personnelle</span>
+          <h1>
+            Une conversation.<br />
+            Une équipe d'<span class="underline-wrap">agents
+              <svg viewBox="0 0 120 12" aria-hidden="true" preserveAspectRatio="none">
+                <path d="M2 9 C 35 3, 85 3, 118 9" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.28" />
+              </svg>
+            </span>.
+          </h1>
+          <p class="sub">
+            Fini le jonglage entre les outils. Parlez à votre Agent principal, dites-lui ce qui doit
+            être fait : il planifie le travail et répartit les ordres entre les agents spécialisés que
+            vous définissez — le tout depuis un tableau de bord unique et apaisé.
+          </p>
+          <div class="cta-row">
+            <button id="btn-hero-cta" class="btn btn-primary btn-lg" type="button">Parler à votre Agent principal <svg class="ic" style="width:1rem;height:1rem"><use href="#i-arrow-right" /></svg></button>
+            <button id="btn-how" class="btn btn-outline btn-lg" type="button">Comment ça marche</button>
+          </div>
+          <dl class="stats">
+            <div><dt class="value">1</dt><dd class="label">canal de commande</dd></div>
+            <div><dt class="value">∞</dt><dd class="label">agents, un chef d'orchestre</dd></div>
+            <div><dt class="value">0</dt><dd class="label">changement d'onglet</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="chat-mock">
+            <div class="chat-head">
+              <svg class="brand-mark" width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+              <div class="who">
+                <p class="name">Agent principal</p>
+                <p class="meta">Coordonne votre flotte · 3 agents en ligne</p>
+              </div>
+              <span class="status-chip"><span class="dot dot-green"></span> En ligne</span>
+            </div>
+            <div class="chat-body">
+              <div class="row">
+                <svg class="brand-mark mark-sm" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+                <div>
+                  <div class="bubble agent">Bonjour. Votre flotte est au calme — Orion (recherche), Plume (rédaction) et Vigie (veille) sont disponibles. Que dois-je lancer ?</div>
+                </div>
+              </div>
+              <div class="row user">
+                <div class="bubble user">Demandez à Orion d'analyser la page tarifaire de notre principal concurrent et de résumer les écarts.</div>
+              </div>
+              <div class="row">
+                <svg class="brand-mark mark-sm" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+                <div>
+                  <div class="bubble agent">C'est parti. Orion s'en occupe.</div>
+                  <div class="receipt">
+                    <svg class="ic ok" style="width:1rem;height:1rem"><use href="#i-check-circle" /></svg>
+                    <span style="font-weight:500">Ordre envoyé</span>
+                    <span style="color:var(--muted-foreground)">→</span>
+                    <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Orion · Recherche</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-composer">
+              <div class="composer-box">
+                Écrire à l'Agent principal…
+                <span class="send-btn"><svg class="ic" style="width:0.875rem;height:0.875rem"><use href="#i-arrow-up" /></svg></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-card">
+            <div class="row" style="gap:0.75rem">
+              <div class="avatar-stack">
+                <span class="av">O</span><span class="av">P</span><span class="av">V</span>
+              </div>
+              <div class="fc-text">
+                <p class="t1">3 agents synchronisés</p>
+                <p class="t2">statuts mis à jour en direct</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-section">
+        <div class="container inner">
+          <p class="eyebrow">Comment ça marche</p>
+          <h2 class="section-title">Vous parlez. L'Agent principal orchestre tout.</h2>
+          <div class="cards-3">
+            <div class="step-card">
+              <div class="top">
+                <span class="icon-tile"><svg class="ic"><use href="#i-message" /></svg></span>
+                <span class="num">01</span>
+              </div>
+              <h3>Vous écrivez</h3>
+              <p>Écrivez à l'Agent principal en langage naturel — posez vos questions sur la flotte, ou dites-lui ce qui doit être fait.</p>
+            </div>
+            <div class="step-card">
+              <div class="top">
+                <span class="icon-tile"><svg class="ic"><use href="#i-network" /></svg></span>
+                <span class="num">02</span>
+              </div>
+              <h3>Il planifie et répartit</h3>
+              <p>L'Agent principal choisit l'agent le mieux adapté à la mission et émet un ordre précis — sans micro-management.</p>
+            </div>
+            <div class="step-card">
+              <div class="top">
+                <span class="icon-tile"><svg class="ic"><use href="#i-waypoints" /></svg></span>
+                <span class="num">03</span>
+              </div>
+              <h3>La flotte exécute</h3>
+              <p>Les agents se mettent au travail. Vous suivez les statuts qui changent et l'historique des ordres depuis un tableau de bord apaisé.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features-section">
+        <div class="container inner">
+          <p class="eyebrow">Conçu pour un seul opérateur</p>
+          <h2 class="section-title">Un poste de pilotage apaisé pour votre flotte</h2>
+          <div class="cards-5">
+            <div class="feat-card">
+              <svg class="ic"><use href="#i-bot" /></svg>
+              <h3>Bâtissez votre flotte</h3>
+              <p>Ajoutez des agents spécialisés avec un nom, un rôle et une courte mission. L'Agent principal lit ces notes avant chaque affectation.</p>
+            </div>
+            <div class="feat-card">
+              <svg class="ic"><use href="#i-sparkles" /></svg>
+              <h3>Pilotez par la conversation</h3>
+              <p>Fini les tableaux de bord noyés de réglages imbriqués. « Demandez à Plume de rédiger l'e-mail de lancement » — l'interface s'arrête là.</p>
+            </div>
+            <div class="feat-card">
+              <svg class="ic"><use href="#i-pause" /></svg>
+              <h3>Pause, reprise, archivage</h3>
+              <p>Chaque agent peut être mis en pause ou archivé en un clic. L'Agent principal ne confie jamais de mission à un agent en pause.</p>
+            </div>
+            <div class="feat-card">
+              <svg class="ic"><use href="#i-waypoints" /></svg>
+              <h3>Une trace d'ordres limpide</h3>
+              <p>Chaque ordre est consigné avec sa cible et sa consigne : vous savez toujours qui fait quoi — et pourquoi.</p>
+            </div>
+            <div class="feat-card">
+              <svg class="ic"><use href="#i-shield" /></svg>
+              <h3>Privé par défaut</h3>
+              <p>Connectez-vous avec votre e-mail. Conversations, flotte et ordres vivent dans votre espace de travail — rien que vous et vos agents.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-section">
+        <div class="cta-panel">
+          <div class="glow"></div>
+          <div class="inner">
+            <h2>Vos agents attendent vos ordres.</h2>
+            <p>
+              Connectez-vous, esquissez vos premiers agents spécialisés, puis lancez une conversation
+              avec l'Agent principal. Moins d'une minute suffit pour passer d'une pièce vide à une
+              flotte opérationnelle.
+            </p>
+            <button id="btn-cta-dash" class="btn btn-lg btn-secondary" type="button">Ouvrir votre tableau de bord <svg class="ic" style="width:1rem;height:1rem"><use href="#i-arrow-right" /></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="l-footer">
+        <div class="inner">
+          <span class="brand">
+            <svg width="24" height="24" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+            Nexus
+          </span>
+          <p class="tag">Un agent principal. Une flotte de spécialistes. Tout à vous.</p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ============================= DASHBOARD (mock) ============================= -->
+    <div class="dash">
+      <div class="topbar">
+        <span class="brand">
+          <svg width="24" height="24" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+          <span class="brand-name" style="font-size:15px">Nexus</span>
+        </span>
+        <button id="dash-user" class="who-chip" type="button">
+          <span class="avatar-ini">OP</span>
+          <span style="display:none" class="who-text">Opérateur</span>
+        </button>
+      </div>
+      <div class="dash-body">
+        <aside class="rail">
+          <div class="panel-head">
+            <span class="panel-title"><svg class="ic" style="width:1.125rem;height:1.125rem"><use href="#i-bot" /></svg>Flotte</span>
+            <button id="btn-new-agent" class="link-new" type="button"><svg class="ic" style="width:0.875rem;height:0.875rem"><use href="#i-plus" /></svg>Nouvel agent</button>
+          </div>
+          <div class="chips">
+            <button class="chip active" data-filter="all" type="button">Tous <span class="n">3</span></button>
+            <button class="chip" data-filter="working" type="button"><span class="dot dot-indigo pulse" style="width:6px;height:6px"></span>En cours <span class="n">1</span></button>
+            <button class="chip" data-filter="available" type="button"><span class="dot dot-emerald" style="width:6px;height:6px"></span>Disponible <span class="n">1</span></button>
+            <button class="chip" data-filter="paused" type="button"><span class="dot dot-zinc" style="width:6px;height:6px"></span>En pause <span class="n">1</span></button>
+          </div>
+          <div class="roster">
+            <div class="agent-row working" data-status="working">
+              <span class="agent-av"><span class="ini tone-indigo">OR</span><span class="status-dot dot-indigo pulse"></span></span>
+              <div style="flex:1;min-width:0">
+                <div class="a-name"><span class="nm">Orion</span><span class="tag-on-task"><span class="dot"></span>En mission</span></div>
+                <p class="a-role">Recherche &amp; analyse</p>
+                <p class="a-desc">Analyse les concurrents et leurs tarifs.</p>
+              </div>
+              <div class="prog"><i></i></div>
+            </div>
+            <div class="agent-row" data-status="available">
+              <span class="agent-av"><span class="ini tone-teal">PL</span><span class="status-dot dot-emerald"></span></span>
+              <div style="flex:1;min-width:0">
+                <div class="a-name"><span class="nm">Plume</span></div>
+                <p class="a-role">Rédaction &amp; contenus</p>
+                <p class="a-desc">Prépare les e-mails et articles de lancement.</p>
+              </div>
+            </div>
+            <div class="agent-row paused" data-status="paused">
+              <span class="agent-av"><span class="ini tone-amber">VI</span><span class="status-dot dot-zinc"></span></span>
+              <div style="flex:1;min-width:0">
+                <div class="a-name"><span class="nm">Vigie</span></div>
+                <p class="a-role">Veille &amp; surveillance</p>
+                <p class="a-desc">Surveille les signaux et remonte les alertes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="orders-panel">
+            <div class="panel-head" style="padding-top:0.875rem">
+              <span class="panel-title"><svg class="ic" style="width:1rem;height:1rem;color:color-mix(in oklch,var(--foreground) 50%,transparent)"><use href="#i-send" /></svg>Ordres</span>
+              <span style="background:var(--muted);border-radius:999px;padding:0.125rem 0.5rem;font-size:0.625rem;font-weight:600;color:var(--muted-foreground);font-variant-numeric:tabular-nums">3</span>
+            </div>
+            <div class="order-list">
+              <div class="order-row">
+                <span class="mini-av tone-indigo">OR</span>
+                <div style="flex:1;min-width:0">
+                  <div class="o-top"><span class="o-who">Orion</span><span class="o-when">il y a 2 min</span></div>
+                  <p class="o-ins">Analyser la page tarifaire de notre principal concurrent et résumer les écarts.</p>
+                </div>
+              </div>
+              <div class="order-row">
+                <span class="mini-av tone-teal">PL</span>
+                <div style="flex:1;min-width:0">
+                  <div class="o-top"><span class="o-who">Plume</span><span class="o-when">il y a 1 h</span></div>
+                  <p class="o-ins">Rédiger le brouillon de l'e-mail de lancement du mois.</p>
+                </div>
+              </div>
+              <div class="order-row">
+                <span class="mini-av tone-amber">VI</span>
+                <div style="flex:1;min-width:0">
+                  <div class="o-top"><span class="o-who">Vigie</span><span class="o-when">il y a 3 h</span></div>
+                  <p class="o-ins">Surveiller les mentions de la marque sur les réseaux sociaux.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="main-panel">
+          <div class="conv-head">
+            <svg class="brand-mark" width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+            <div class="who">
+              <p class="name">Agent principal</p>
+              <p class="meta">1 agent en mission · je coordonne votre flotte</p>
+            </div>
+            <span class="status-chip"><span class="dot dot-green"></span> En ligne</span>
+          </div>
+
+          <div class="thread">
+            <div class="row">
+              <svg class="brand-mark whoav" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+              <div>
+                <div class="bubble agent">Bonjour. Votre flotte est au calme — Orion (recherche), Plume (rédaction) et Vigie (veille) sont disponibles. Que dois-je lancer ?</div>
+                <p class="meta-line">Agent principal · 09:02</p>
+              </div>
+            </div>
+            <div class="msg user">
+              <div>
+                <div class="bubble user">Demandez à Orion d'analyser la page tarifaire de notre principal concurrent et de résumer les écarts.</div>
+                <p class="meta-line" style="text-align:right">Vous · 09:03</p>
+              </div>
+            </div>
+            <div class="row">
+              <svg class="brand-mark whoav" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+              <div>
+                <div class="bubble agent">C'est parti. Orion s'en occupe.</div>
+                <div class="receipt">
+                  <svg class="ic ok" style="width:1rem;height:1rem"><use href="#i-check-circle" /></svg>
+                  <span style="font-weight:500">Ordre envoyé</span>
+                  <span style="color:var(--muted-foreground)">→</span>
+                  <span style="font-weight:500">Orion · Recherche</span>
+                </div>
+                <p class="meta-line">Agent principal · 09:04</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="composer-inner">
+              <div class="composer-input">
+                <input id="dash-composer" class="ph" type="text" placeholder="Écrire à l'Agent principal — ex. « Demandez à Orion de préparer une note »" />
+                <button id="dash-send" class="send-solid" type="button"><svg class="ic" style="width:1rem;height:1rem"><use href="#i-arrow-up" /></svg></button>
+              </div>
+              <p class="composer-hint">
+                <svg class="ic"><use href="#i-sparkles" /></svg>
+                Entrée pour envoyer · Maj+Entrée pour un saut de ligne · L'Agent principal planifie et répartit les ordres de votre flotte
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================= AGENTS IA (simulation du backend Python) ============================= -->
+    <div class="agents">
+      <div class="topbar">
+        <span class="brand">
+          <svg width="24" height="24" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="19"/><line x1="32" y1="32" x2="21.2" y2="43.2"/><line x1="32" y1="32" x2="42.8" y2="43.2"/></g><g fill="#ffffff"><circle cx="32" cy="32" r="4.6"/><circle cx="32" cy="19" r="3.1"/><circle cx="21.2" cy="43.2" r="3.1"/><circle cx="42.8" cy="43.2" r="3.1"/></g></svg>
+          <span class="brand-name" style="font-size:15px">Nexus</span>
+        </span>
+        <button class="who-chip" type="button">
+          <span class="avatar-ini">OP</span>
+        </button>
+      </div>
+      <div class="ag-body">
+        <aside class="ag-rail">
+          <div class="panel-head" style="padding:0 0 .5rem">
+            <span class="panel-title"><svg class="ic" style="width:1.125rem;height:1.125rem"><use href="#i-bot" /></svg>Flotte (track DB)</span>
+          </div>
+          <div id="ag-fleet" class="ag-fleet"></div>
+        </aside>
+        <main class="ag-main">
+          <div class="ag-inner">
+            <div class="ag-head">
+              <div>
+                <h1 class="ag-title">Agents IA — console de test</h1>
+                <p class="ag-sub">Miroir du backend Python (agents/, scripts/, api/) — simulation dans le navigateur, aucun serveur requis.</p>
+              </div>
+              <div class="ag-actions">
+                <button id="ag-init" class="btn btn-outline btn-sm" type="button">Init minimale</button>
+                <button id="ag-test" class="btn btn-primary btn-sm" type="button">Test de bout en bout</button>
+                <button id="ag-reset" class="btn btn-ghost btn-sm" type="button">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="ag-grid">
+              <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+                <div class="ag-card">
+                  <div class="card-head">
+                    <svg class="ic" style="width:1rem;height:1rem;color:var(--primary)"><use href="#i-terminal" /></svg>
+                    <h3>Exécuter une mission</h3>
+                    <span class="ag-endpoint" id="ag-endpoint" style="margin-left:auto">POST /api/agents/veille/run</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="ag-run-row">
+                      <label class="ag-label" for="ag-agent">Agent</label>
+                      <select id="ag-agent" class="ag-input">
+                        <option value="main">main_agent — Meta-Trainer</option>
+                        <option value="veille" selected>veille_insights — Veille</option>
+                        <option value="strategie">strategie_marketing — Stratège</option>
+                        <option value="createur">createur_contenu — Créateur</option>
+                        <option value="publishing">publishing_scheduling — Publishing</option>
+                        <option value="engagement">engagement_support — Engagement</option>
+                        <option value="sales">sales_lead — Sales</option>
+                        <option value="analytics">analytics_optimization — Analytics</option>
+                      </select>
+                      <label class="ag-label" for="ag-category">Catégorie</label>
+                      <input id="ag-category" class="ag-input ag-cat" value="cas_simple" />
+                      <label class="ag-label" for="ag-difficulty">Difficulté</label>
+                      <select id="ag-difficulty" class="ag-input">
+                        <option>easy</option><option selected>medium</option><option>hard</option>
+                      </select>
+                    </div>
+                    <textarea id="ag-mission" class="ag-textarea" rows="3" placeholder="Écrivez la mission de l'agent… (ou choisissez un exemple ci-dessous, Ctrl+Entrée pour exécuter)"></textarea>
+                    <div id="ag-presets" class="ag-presets"></div>
+                    <div style="margin-top:.75rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+                      <button id="ag-run" class="btn btn-primary" type="button">Exécuter</button>
+                      <span class="composer-hint" style="margin:0">Mission persistée : Task → run_task → Response → évaluation → agent_metrics.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ag-card">
+                  <div class="card-head">
+                    <svg class="ic" style="width:1rem;height:1rem"><use href="#i-message" /></svg>
+                    <h3>Réponse de l'agent</h3>
+                    <span class="ag-endpoint" id="ag-response-endpoint" style="margin-left:auto">—</span>
+                  </div>
+                  <div class="card-body">
+                    <div id="ag-response-md" class="ag-response ag-empty">Aucune exécution pour l'instant — lancez une mission ou le test de bout en bout.</div>
+                    <details class="ag-details">
+                      <summary>Payload &amp; réponse JSON (endpoint)</summary>
+                      <pre class="ag-json" id="ag-response-json">—</pre>
+                    </details>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+                <div class="ag-card">
+                  <div class="card-head">
+                    <svg class="ic" style="width:1rem;height:1rem"><use href="#i-database" /></svg>
+                    <h3>État système</h3>
+                  </div>
+                  <div class="card-body" id="ag-state"></div>
+                </div>
+                <div class="ag-card">
+                  <div class="card-head">
+                    <svg class="ic" style="width:1rem;height:1rem"><use href="#i-network" /></svg>
+                    <h3>Métriques par agent</h3>
+                  </div>
+                  <div class="card-body" id="ag-metrics"></div>
+                </div>
+                <div class="ag-card">
+                  <div class="card-head">
+                    <svg class="ic" style="width:1rem;height:1rem"><use href="#i-waypoints" /></svg>
+                    <h3>Événements récents</h3>
+                    <span class="ag-count" id="ag-evcount">0</span>
+                  </div>
+                  <div class="ag-events" id="ag-events"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- icon sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></symbol>
+      <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+      <symbol id="i-waypoints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="20" r="2"/><path d="m4 20 8-16"/><path d="m12 4 8 16"/><path d="m4 20 16 0"/><path d="m4 18-0-4"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 9v6"/><path d="M14 9v6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    </svg>
+
+    <!-- modal : nouvel agent (dashboard) -->
+    <div class="modal-overlay hidden" id="modal-new-agent">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="na-title">
+        <div class="modal-head">
+          <h3 id="na-title">Nouvel agent</h3>
+          <button id="na-close" class="modal-close" type="button" aria-label="Fermer">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="modal-label" for="na-name">Nom</label>
+          <input id="na-name" class="modal-input" type="text" placeholder="ex. Aria" />
+          <label class="modal-label" for="na-role">Rôle</label>
+          <input id="na-role" class="modal-input" type="text" placeholder="ex. Recherche &amp; analyse" />
+          <label class="modal-label" for="na-desc">Description courte</label>
+          <input id="na-desc" class="modal-input" type="text" placeholder="ex. Analyse les concurrents et leurs tarifs." />
+          <div class="modal-actions">
+            <button id="na-cancel" class="btn btn-ghost btn-sm" type="button">Annuler</button>
+            <button id="na-submit" class="btn btn-primary btn-sm" type="button">Ajouter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- preview chrome -->
+    <div class="preview-bar">
+      <span>Aperçu statique</span>
+      <span class="sep"></span>
+      <button id="btn-landing" class="active" type="button">Landing</button>
+      <button id="btn-dash" type="button">Tableau de bord</button>
+      <button id="btn-agents" type="button">Agents IA</button>
+      <span class="sep"></span>
+      <button id="btn-theme" type="button">Sombre</button>
+    </div>
+
+    <script>
+      (function () {
+        // ============================================================
+        // Vue : Landing / Tableau de bord / Agents IA + thème
+        // ============================================================
+        var body = document.body;
+        var landingBtn = document.getElementById("btn-landing");
+        var dashBtn = document.getElementById("btn-dash");
+        var agentsBtn = document.getElementById("btn-agents");
+        var themeBtn = document.getElementById("btn-theme");
+
+        function setView(view) {
+          body.classList.remove("view-landing", "view-dash", "view-agents");
+          body.classList.add("view-" + view);
+          landingBtn.classList.toggle("active", view === "landing");
+          dashBtn.classList.toggle("active", view === "dash");
+          agentsBtn.classList.toggle("active", view === "agents");
+          window.scrollTo(0, 0);
+        }
+        landingBtn.addEventListener("click", function () { setView("landing"); });
+        dashBtn.addEventListener("click", function () { setView("dash"); });
+        agentsBtn.addEventListener("click", function () { setView("agents"); });
+        themeBtn.addEventListener("click", function () {
+          var dark = document.documentElement.classList.toggle("dark");
+          themeBtn.textContent = dark ? "Clair" : "Sombre";
+        });
+
+        // ============================================================
+        // Simulation du backend Python (agents/, scripts/, api/)
+        // ============================================================
+        function $(id) { return document.getElementById(id); }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+        // ---- état simulé (miroir des tables agents / system_state / events) ----
+        var DB = {
+          agents: {},          // clé -> agent (clés : main, veille, strategie, createur + placeholders)
+          system: { brand_profile: null, training_started_at: null, last_updated_at: null },
+          events: [],
+          nextTaskId: 1, nextEventId: 1, nextResponseId: 1, seq: 0, pendingVeille: 0
+        };
+
+        var TEST_PROFILE = {
+          sector: "SaaS B2B",
+          type: "B2B, éditeur de logiciels, PME en croissance",
+          positioning: "Productivité des équipes commerciales",
+          social_networks: ["LinkedIn", "X"],
+          business_objectives: ["notoriété", "leads"],
+          brand_voice: "pro & friendly",
+          crm_tools: "HubSpot"
+        };
+
+        var AGENT_DEFS = {
+          main:     { name: "main_agent", role: "Meta-Trainer & Orchestrateur", type: "orchestrator", tone: "indigo", ini: "MA" },
+          veille:   { name: "veille_insights", role: "Senior Market & Social Intelligence Analyst", type: "specialist", tone: "teal", ini: "VE" },
+          strategie:{ name: "strategie_marketing", role: "Stratège Marketing & Social", type: "specialist", tone: "amber", ini: "ST" },
+          createur: { name: "createur_contenu", role: "Senior Social Content Creator & Copywriter", type: "specialist", tone: "rose", ini: "CR" },
+          publishing:{ name: "publishing_scheduling", role: "Social Media Publishing & Scheduling Operator", type: "specialist", tone: "emerald", ini: "PU" },
+          engagement:{ name: "engagement_support", role: "Community Engagement & Support Specialist", type: "specialist", tone: "sky", ini: "EG" },
+          sales:     { name: "sales_lead", role: "Sales & Lead Qualification Specialist", type: "specialist", tone: "violet", ini: "SA" },
+          analytics: { name: "analytics_optimization", role: "Performance Analytics & Optimisation Analyst", type: "specialist", tone: "orange", ini: "AN" }
+        };
+        var ORDER = ["main", "veille", "strategie", "createur", "publishing", "engagement", "sales", "analytics"];
+
+        function esc(s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        function nowIso() { return new Date().toISOString(); }
+        function rel(d) {
+          if (!d) return "—";
+          var t = d instanceof Date ? d.getTime() : new Date(d).getTime();
+          var s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+          if (s < 10) return "à l'instant";
+          if (s < 60) return "il y a " + s + " s";
+          var m = Math.floor(s / 60); if (m < 60) return "il y a " + m + " min";
+          var h = Math.floor(m / 60); if (h < 24) return "il y a " + h + " h";
+          return "il y a " + Math.floor(h / 24) + " j";
+        }
+
+        function addEvent(agentName, type, details) {
+          DB.events.unshift({ id: DB.nextEventId++, agent: agentName, type: type, details: details, ts: new Date() });
+          if (DB.events.length > 100) DB.events.length = 100;
+        }
+
+        function freshAgent(def, placeholder) {
+          return {
+            name: def.name, role: def.role, agentType: def.type, placeholder: !!placeholder,
+            status: "training", version: "V1", tasksGenerated: 0, tasksTarget: 11000,
+            avg: 0, byCategory: {}, byDifficulty: {}, strengths: [], weaknesses: [], lastTaskAt: null
+          };
+        }
+        function ensureAgent(key, silent) {
+          if (DB.agents[key]) return DB.agents[key];
+          var def = AGENT_DEFS[key];
+          var a = freshAgent(def);
+          DB.agents[key] = a;
+          // auto-register de BaseAgent : la ligne est créée à l'instanciation
+          if (!silent) addEvent(null, "system", "Agent " + def.name + " enregistré — rôle : " + def.role + " (instanciation de la classe).");
+          return a;
+        }
+        function registerPlaceholder(name, target) {
+          if (DB.agents[name]) { DB.agents[name].tasksTarget = target || 11000; return DB.agents[name]; }
+          var a = freshAgent({ name: name, role: "Agent " + name, type: "specialist" }, true);
+          a.tasksTarget = target || 11000;
+          DB.agents[name] = a;
+          addEvent(null, "system", "Agent " + name + " enregistré (placeholder — classe à venir).");
+          return a;
+        }
+
+        function setBrandProfile() {
+          DB.system.brand_profile = JSON.parse(JSON.stringify(TEST_PROFILE));
+          DB.system.last_updated_at = nowIso();
+        }
+        function initMinimal() {
+          var fresh = Object.keys(DB.agents).length === 0;
+          ensureAgent("main", true); ensureAgent("veille", true); ensureAgent("strategie", true);
+          if (!DB.system.training_started_at) DB.system.training_started_at = nowIso();
+          setBrandProfile();
+          if (fresh) {
+            addEvent(null, "system", "Base initialisée : main_agent, veille_insights, strategie_marketing + agent_metrics (11 000) + system_state (profil test).");
+          }
+          renderAll();
+        }
+
+        // ---- évaluations (miroir de training/evaluate.py) ----
+        var VEILLE_SECTIONS = [
+          ["Synthèse exécutive", 2.0], ["Tendances de fond", 2.0], ["Signaux faibles émergents", 1.5],
+          ["Conversations & douleurs clients récurrentes", 1.5], ["Opportunités de contenu", 1.5],
+          ["Opportunités commerciales", 1.5], ["Sources & liens", 1.0]
+        ];
+        function evaluateVeille(text) {
+          if (!text.trim()) return [0, "Réponse vide."];
+          var found = 0, missing = [];
+          VEILLE_SECTIONS.forEach(function (s) {
+            if (text.indexOf("## " + s[0]) > -1) found += s[1]; else missing.push(s[0]);
+          });
+          var struct = 10 * found / 11;
+          var quality = text.length >= 300 ? 1 : 0;
+          var score = Math.min(struct * 0.8 + quality, 10);
+          score = Math.round(score * 100) / 100;
+          return [score, missing.length ? "Sections manquantes : " + missing.slice(0, 3).join(", ") + "…" : "Structure complète : toutes les sections attendues sont présentes."];
+        }
+        // miroir du score fictif de scripts/test_live_agents.py :
+        // base 7.0 + 0.4 par section clé présente ; -2 si texte < 300 caractères.
+        function evaluateGeneric(text, sections) {
+          if (!text.trim()) return [0, "Réponse vide."];
+          var base = 7.0;
+          sections.forEach(function (s) { if (text.indexOf("## " + s) > -1) base += 0.4; });
+          if (text.length < 300) base -= 2.0;
+          return [Math.min(Math.round(base * 100) / 100, 10), "Évaluation heuristique simulée."];
+        }
+        var STRATEGIE_SECTIONS = ["Synthèse exécutive", "Recommandations stratégiques", "Piliers & angles de contenu", "Calendrier proposé", "Indicateurs de succès"];
+        var CREATEUR_SECTIONS = ["Objet / titre", "Corps", "Appel à l'action", "Note de ton"]; // spec officielle (Plume)
+        var PUBLISHING_SECTIONS = ["Brief retenu", "Plan de publication", "Justification des créneaux", "Checklist pré-publication", "Risques & garde-fous"];
+        var ENGAGEMENT_SECTIONS = ["Synthèse", "Messages de réponse proposés", "Triage & escalades", "Retours à remonter", "Garde-fous & validation"];
+        var SALES_SECTIONS = ["Synthèse de qualification", "Qualification des leads", "Messages de prospection & relances", "Objections à anticiper & réponses", "Prochaines étapes", "Garde-fous"];
+        var ANALYTICS_SECTIONS = ["Synthèse", "Indicateurs clés", "Analyse par canal & format", "Corrélations & insights", "Recommandations d'optimisation", "Alertes & limites"];
+
+        // ---- générateurs de réponses (mêmes formats de sortie que les prompts) ----
+        function veilleReport(mission, seq, ctx) {
+          var secteur = ctx.sector || "SaaS B2B";
+          var nets = (ctx.social_networks || []).join(", ") || "LinkedIn, X";
+          var omit = seq % 3 === 1 ? ["Signaux faibles émergents"] : seq % 3 === 2 ? ["Sources & liens"] : (seq % 5 === 4 ? ["Opportunités commerciales", "Sources & liens"] : []);
+          var parts = [
+            "## Synthèse exécutive\n- Mission : " + mission + "\n- Sur " + nets + ", la conversation autour du secteur " + secteur + " reste soutenue et orientée achat.\n- Trois enseignements se dégagent ci-dessous, avec leur implication directe pour la marque.",
+            "## Tendances de fond\n- Adoption croissante de l'automatisation commerciale chez les équipes " + secteur + ".\n- Preuves : hausse des mentions dans les groupes d'acheteurs et les pages carrières des concurrents.\n- Implication : renforcer les contenus comparatifs et les démonstrations par l'exemple."
+          ];
+          if (omit.indexOf("Signaux faibles émergents") < 0) parts.push("## Signaux faibles émergents\n- Premiers retours positifs sur les essais gratuits auto-gérés.\n- Quelques acheteurs expérimentent des alternatives internes (feuilles de calcul partagées).");
+          parts.push("## Conversations & douleurs clients récurrentes\n- Le prix reste l'objection la plus citée dans les commentaires.\n- Les équipes support évoquent un onboarding trop long.\n- Verbatim anonymisé : « on a perdu trois semaines à configurer » (responsable avant-vente).");
+          parts.push("## Opportunités de contenu\n- Comparatif avant-après : un trimestre avec l'outil.\n- Checklist d'adoption en 30 jours, format carrousel.\n- Étude de cas chiffrée sur la réduction du cycle de vente.");
+          if (omit.indexOf("Opportunités commerciales") < 0) parts.push("## Opportunités commerciales\n- Signes d'intention d'achat : questions sur les offres enterprise et la sécurité des données.\n- Pistes de leads : responsables avant-vente actifs sur " + nets + " cette semaine.");
+          if (omit.indexOf("Sources & liens") < 0) parts.push("## Sources & liens\n- (source fictive) Fil LinkedIn — groupe « Ventes B2B », semaine en cours.\n- (source fictive) Compte X — veille concurrentielle " + secteur + ".");
+          return parts.join("\n\n");
+        }
+        function strategieReport(mission, seq, ctx) {
+          var secteur = ctx.sector || "SaaS B2B";
+          return [
+            "## Synthèse exécutive\n- Mission : " + mission + ".\n- Objectif prioritaire : générer des leads qualifiés tout en renforçant la notoriété sur LinkedIn.\n- Trois recommandations ci-dessous, chacune rattachée à un KPI.",
+            "## Recommandations stratégiques\n- **Pilier preuve** (objectif : leads) — publier une étude de cas chiffrée par semaine ; KPI : demandes de démo.\n- **Pilier conversation** (objectif : notoriété) — répondre aux questions avant-vente publiquement ; KPI : portée et partages.\n- **Pilier adoption** (objectif : rétention) — checklist « 30 jours » ; KPI : activation des essais.",
+            "## Piliers & angles de contenu\n- Preuves clients (résultats chiffrés, avant-après).\n- Méthode & coulisses (process d'adoption, erreurs à éviter).\n- Comparatifs & benchmarks (positionnement face au marché).",
+            "## Calendrier proposé\n- J1 : étude de cas (LinkedIn, leads).\n- J2 : fil de discussion « objections avant-vente » (X, notoriété).\n- J3 : carrousel checklist 30 jours (LinkedIn, adoption).\n- J4 : témoignage client en vidéo courte (X, preuve).\n- J5 : article long « erreurs d'implémentation CRM » (LinkedIn, SEO + leads).\n- J6 : récap mensuel en carrousel (LinkedIn, notoriété).\n- J7 : post question « quel est votre plus gros frein à l'adoption ? » (engagement).",
+            "## Arguments de vente & objections à anticiper\n- Argument : réduction mesurable du cycle de vente dès le premier trimestre.\n- Objection : « trop long à configurer » → réponse : checklist 30 jours + accompagnement.\n- Objection : « déjà un CRM » → réponse : intégrations et migration assistée.",
+            "## Indicateurs de succès\n- Leads qualifiés : +25 % sur le trimestre.\n- Portée moyenne des posts : +40 %.\n- Taux d'engagement : ≥ 4 % sur les posts piliers.",
+            "## Risques & garde-fous\n- Ne pas publier de chiffres clients non validés ([À VÉRIFIER] sinon).\n- Rester dans la brand voice « pro & friendly » — pas de jargon technique brut."
+          ].join("\n\n");
+        }
+        function createurReport(mission, seq, ctx) {
+          return [
+            "## Objet / titre\nAnnonce de lancement — « Le reporting automatique est arrivé »\nVariante : « Votre équipe perd combien de temps à copier-coller ? »",
+            "## Corps\nLe reporting manuel, c'est fini : les données remontent automatiquement chaque matin, prêtes pour le point d'équipe.\nAccroche : moins de copier-coller, plus de décisions.\nPreuve : vos commerciaux retrouvent du temps pour vendre.\nVariantes d'accroche :\n1. « On a réduit notre cycle de vente de 3 semaines. Voici comment. »\n2. « Le rapport qui nous fait gagner 2 h par jour. »\n3. « Nouveau : le reporting automatique est arrivé. »",
+            "## Appel à l'action\n- Principal : « Demandez une démo de 20 minutes. »\n- Variante : « Essayez gratuitement pendant 14 jours. »",
+            "## Note de ton\nTon direct, chaleureux, sans jargon — conforme à la brand voice pro & friendly. Chiffres à valider avant publication ([À VÉRIFIER] si besoin)."
+          ].join("\n\n");
+        }
+        function publishingReport(mission, seq, ctx) {
+          var nets = (ctx.social_networks || []).join(", ") || "LinkedIn, X";
+          var c1 = "Post 1 : lancement fonctionnalité reporting", c2 = "Post 2 : cas client — cycle de vente réduit",
+              c3 = "Post 3 : tips productivité commerciale", c4 = "Post 4 : annonce webinar adoption", c5 = "Post 5 : contenu UGC / citation client";
+          var j1 = "Lun 09:00", j2 = "Mar 09:00", j3 = "Mer 09:00", j4 = "Jeu 09:00", j5 = "Ven 09:00";
+          if (seq % 2 === 1) { j1 = "Lun 08:30"; j2 = "Mar 12:30"; j3 = "Mer 17:00"; j4 = "Jeu 08:30"; j5 = "Ven 12:30"; }
+          return [
+            "## Brief retenu\n- Mission : " + mission + ".\n- Canaux : " + nets + " — fenêtre : les 2 prochaines semaines.\n- 5 contenus validés à répartir, 1 publication par jour ouvré, créneaux à justifier.",
+            "## Plan de publication\n- " + j1 + " — " + nets + " — post — " + c1 + " — planifié.\n- " + j2 + " — " + nets + " — post — " + c2 + " — planifié.\n- " + j3 + " — " + nets + " — carrousel — " + c3 + " — planifié.\n- " + j4 + " — " + nets + " — post — " + c4 + " — planifié.\n- " + j5 + " — " + nets + " — post — " + c5 + " — planifié.",
+            "## Justification des créneaux\n- Créneaux du matin : audience B2B active avant l'ouverture des marchés ; mi-journée : rattrapage mobile sur X.\n- Une publication par jour évite la saturation du fil et laisse de la place à la conversation.\n- Répartition : annonce (J1) → preuve (J2) → méthode (J3) → événement (J4) → social proof (J5).",
+            "## Checklist pré-publication\n- [ ] Validation humaine du post J1 (annonce) avant tout envoi — aucune publication réelle sans validation.\n- [ ] Liens et visuels vérifiés ; hashtags alignés brand voice.\n- [ ] Conformité : pas de chiffres clients non validés ([À VÉRIFIER] sinon).",
+            "## Risques & garde-fous\n- Ne jamais publier sans validation explicite de l'opérateur (garde-fou du Main Agent).\n- Si un contenu n'est pas prêt à J-1, le créneau est sauté — pas de bourrage.\n- Surveiller l'engagement dans l'heure suivant chaque publication (relais Engagement & Support)."
+          ].join("\n\n");
+        }
+        function engagementReport(mission, seq, ctx) {
+          var mode = seq % 2 === 0
+            ? "volume soutenu (38 messages sur 3 fils) ; ton majoritairement positif, 3 plaintes onboarding."
+            : "conversation calme (14 messages) ; questions avant-vente sur le reporting et la sécurité.";
+          return [
+            "## Synthèse\n- Mission : " + mission + ".\n- " + mode + "\n- Priorité : répondre aux questions avant-vente sous 1 h, traiter les plaintes avec un humain.",
+            "## Messages de réponse proposés\n- (Commentaire « l'onboarding a pris trop de temps ») → « Merci pour ce retour honnête. La checklist 30 jours et l'accompagnement dédié existent justement pour ça — je vous partage les ressources en privé. »\n- (Question « est-ce que le reporting est automatique ? ») → « Oui : les données remontent chaque matin, sans copier-coller. Voulez-vous que je vous organise une démo de 20 min ? »\n- (Mention « outil génial pour nos équipes ») → « Ravis de vous lire ! Si un membre de l'équipe veut aller plus loin, notre guide d'adoption est disponible. »",
+            "## Triage & escalades\n- À traiter vite : 2 questions avant-vente (démo demandée).\n- À transmettre : 3 plaintes onboarding → support humain (validation requise avant réponse ferme).\n- À surveiller : 1 commentaire critique sur les prix (relais Sales).",
+            "## Retours à remonter\n- Onboarding perçu comme long (3 verbatims cette semaine).\n- Fort intérêt pour la démo reporting auto (signal de leads).\n- Méfiance prix exprimée sur les posts enterprise.",
+            "## Garde-fous & validation\n- Aucun message réel envoyé sans validation (réponses proposées ci-dessus).\n- Ne pas promettre de délais ni de remises — relayer à l'humain.\n- Pas d'invention de retours clients ([À VÉRIFIER] avant publication d'un verbatim)."
+          ].join("\n\n");
+        }
+        function salesReport(mission, seq, ctx) {
+          var variant = seq % 2 === 0 ? "C" : "A";
+          return [
+            "## Synthèse de qualification\n- Mission : " + mission + ".\n- 3 leads analysés : 1 prioritaire (fit fort + urgence), 1 à nourrir, 1 à écarter.\n- Verdict global : concentrer la relance sur le lead " + variant + " cette semaine.",
+            "## Qualification des leads\n- Lead " + variant + " — VP Sales, éditeur SaaS, 120 employés : besoin confirmé (reporting), budget présent, autorité oui, délai < 1 mois. Score 9/10 → prioritaire.\n- Lead B — consultant indépendant : besoin ponctuel, budget faible, autorité limitée. Score 4/10 → à nourrir (newsletter + cas clients).\n- Lead C — CTO, 800 employés : essai en cours mais décision repoussée. Score 6/10 → relance J+14, cas client sécurité.",
+            "## Messages de prospection & relances\n- Message initial (Lead " + variant + ") : « Vu votre commentaire sur le reporting — 20 min pour voir comment nos clients réduisent leur cycle de vente ? »\n- Relance J+3 : « Je vous laisse le cas client en attendant. Un créneau cette semaine ? »",
+            "## Objections à anticiper & réponses\n- « Trop long à configurer » → checklist 30 jours + accompagnement inclus.\n- « Déjà un CRM » → intégrations natives et migration assistée.\n- « Budget gelé ce trimestre » → proposition à re-présenter au prochain budget, matériaux prêts.",
+            "## Prochaines étapes\n- Aujourd'hui : relance Lead " + variant + " (validation humaine requise avant envoi).\n- J+2 : envoi du cas client au Lead C.\n- J+7 : réévaluer le Lead B (engagement newsletter).",
+            "## Garde-fous\n- Leads fictifs — aucune donnée réelle à contacter sans validation.\n- Pas de remise annoncée sans accord commercial.\n- Toute promesse de délai relève de l'humain."
+          ].join("\n\n");
+        }
+        function analyticsReport(mission, seq, ctx) {
+          var variant = seq % 2 === 0 ? "portée +40 % sur les posts méthode" : "taux d'engagement en hausse sur les carrousels";
+          return [
+            "## Synthèse\n- Mission : " + mission + ".\n- Enseignement clé : " + variant + ".\n- Recommandation : réallouer 2 créneaux/semaine aux formats qui performent, puis mesurer 2 semaines.",
+            "## Indicateurs clés\n- Notoriété : portée +38 % (cible +25 %) — dépassée.\n- Leads : 41 demandes de démo (cible 35) — atteinte.\n- Engagement : 3,8 % (cible 4 %) — légèrement sous la cible.",
+            "## Analyse par canal & format\n- LinkedIn : surperforme (posts méthode + carrousels) ; underperforme : posts purement produits.\n- X : portée stable, engagement faible — utile en rebond, pas en canal principal.\n- Cause probable : les angles « comment faire » répondent aux douleurs onboarding identifiées par la veille.",
+            "## Corrélations & insights\n- Corrélation portée des posts méthode ↔ demandes de démo la même semaine (à confirmer sur 4 semaines — pas de causalité prouvée).\n- Les carrousels génèrent plus de partages, pas plus de clics CTA.",
+            "## Recommandations d'optimisation\n- Action 1 : 2 créneaux/semaine → carrousels méthode (KPI : partages).\n- Action 2 : tester un CTA démo dans le fil des posts méthode (KPI : clics).\n- Action 3 : réduire les posts produits purs à 1/mois (KPI : engagement).",
+            "## Alertes & limites\n- Fenêtre d'analyse de 3 semaines : variance possible — à relire à 6 semaines.\n- Données X partielles (pas de clics sur les liens courts).\n- Garde-fou : aucun chiffre inventé — toutes les valeurs ci-dessus sont fictives ([À VÉRIFIER] avant usage réel)."
+          ].join("\n\n");
+        }
+
+        // ---- commandes structurées du Main Agent (miroir de main_agent.py) ----
+        function mainRun(raw) {
+          var up = raw.toUpperCase();
+          if (up.indexOf("STATUS") === 0) {
+            var target = (raw.split(":")[1] || "all").trim().toLowerCase();
+            var keys = target === "all" ? Object.keys(DB.agents) : [target];
+            var lines = [];
+            keys.forEach(function (k) {
+              var a = DB.agents[k];
+              if (!a) return;
+              var pct = a.tasksTarget ? 100 * a.tasksGenerated / a.tasksTarget : 0;
+              lines.push("- " + a.name + " (" + a.role + ") : " + a.tasksGenerated + "/" + a.tasksTarget + " tâches (" + pct.toFixed(1) + " %), avg=" + a.avg.toFixed(1) + ", instructions " + a.version);
+            });
+            return lines.length ? lines.join("\n") : "Aucune métrique pour " + (target === "all" ? "all" : target) + ".";
+          }
+          if (up.indexOf("REGISTER_AGENT") === 0) {
+            var p = raw.split(":");
+            var name = (p[1] || "").trim().toLowerCase();
+            var target2 = p[2] ? parseInt(p[2], 10) || 11000 : 11000;
+            var key = null;
+            ORDER.forEach(function (k) { if (AGENT_DEFS[k].name === name) key = k; });
+            if (!key) {
+              var ph = registerPlaceholder(name, target2);
+              return "Agent " + name + " enregistré — target " + ph.tasksTarget + " tâches, version " + ph.version + ".";
+            }
+            var a2 = ensureAgent(key);
+            a2.tasksTarget = target2;
+            return "Agent " + name + " enregistré — target " + a2.tasksTarget + " tâches, version " + a2.version + ".";
+          }
+          if (up.indexOf("GENERATE_TASKS") === 0) {
+            var g = raw.split(":");
+            var an = (g[1] || "").trim().toLowerCase();
+            var cnt = g[2] ? parseInt(g[2], 10) || 0 : 0;
+            if (an !== "veille_insights") return "Génération non implémentée pour " + an + " : pas de curriculum (curriculum disponible pour veille_insights).";
+            DB.pendingVeille += cnt;
+            addEvent("veille_insights", "job_started", "Génération de " + cnt + " tâches (veille_insights).");
+            return cnt + " tâches générées pour veille_insights.";
+          }
+          if (up.indexOf("UPDATE_INSTRUCTIONS") === 0) {
+            var u = raw.split(":");
+            var un = (u[1] || "").trim().toLowerCase();
+            var uv = (u[2] || "").trim();
+            var ua = DB.agents[un];
+            if (!ua) return "Agent inconnu : " + un + ".";
+            if (!uv) return "Version invalide.";
+            var oldV = ua.version;
+            ua.version = uv;
+            addEvent(un, "instructions_updated", "Instructions " + oldV + " → " + uv + ".");
+            return "Instructions de " + un + " : " + oldV + " → " + uv + ".";
+          }
+          if (up.indexOf("EVENT") === 0) {
+            var e = raw.split(":");
+            if (e.length >= 4) { addEvent(e[1], e[2], e.slice(3).join(":")); return "Événement " + e[2] + " journalisé pour " + e[1] + "."; }
+          }
+          // demande libre
+          var total = 0;
+          Object.keys(DB.agents).forEach(function (k) { total += DB.agents[k].tasksGenerated; });
+          return "Demande interprétée : « " + raw + " ».\n\nÉtat système : " + Object.keys(DB.agents).length + " agents enregistrés, " + total + " tâches exécutées au total, profil de marque « " + (DB.system.brand_profile ? DB.system.brand_profile.sector : "non défini") + " ».\nCommandes possibles : REGISTER_AGENT, GENERATE_TASKS, EVALUATE, UPDATE_INSTRUCTIONS, STATUS, EVENT.";
+        }
+
+        // ---- exécution d'une mission (miroir de api/agent_routes.py + test_live_agents.py) ----
+        function bump(bucket, k, score) {
+          var e = bucket[k] || { count: 0, avg: 0 };
+          var nc = e.count + 1;
+          var na = (e.count * e.avg + score) / nc;
+          bucket[k] = { count: nc, avg: Math.round(na * 100) / 100 };
+        }
+        function runAgent(key, opts) {
+          var a = ensureAgent(key); // auto-enregistrement éventuel (ex. createur_contenu)
+          var mission = opts.task_text;
+          var ctx = Object.assign({}, TEST_PROFILE, opts.context || {});
+          var taskId = DB.nextTaskId++;
+          return sleep(650).then(function () {
+            var text, score = null, feedback = null;
+            if (key === "main") {
+              text = mainRun(mission);
+            } else {
+              if (key === "veille") text = veilleReport(mission, DB.seq++, ctx);
+              else if (key === "strategie") text = strategieReport(mission, DB.seq++, ctx);
+              else if (key === "createur") text = createurReport(mission, DB.seq++, ctx);
+              else if (key === "publishing") text = publishingReport(mission, DB.seq++, ctx);
+              else if (key === "engagement") text = engagementReport(mission, DB.seq++, ctx);
+              else if (key === "sales") text = salesReport(mission, DB.seq++, ctx);
+              else text = analyticsReport(mission, DB.seq++, ctx);
+              var secs = key === "strategie" ? STRATEGIE_SECTIONS
+                : key === "createur" ? CREATEUR_SECTIONS
+                : key === "publishing" ? PUBLISHING_SECTIONS
+                : key === "engagement" ? ENGAGEMENT_SECTIONS
+                : key === "sales" ? SALES_SECTIONS
+                : ANALYTICS_SECTIONS;
+              var ev = key === "veille" ? evaluateVeille(text) : evaluateGeneric(text, secs);
+              score = ev[0]; feedback = ev[1];
+            }
+            var cat = opts.category || (key === "main" ? "commande"
+              : key === "publishing" ? "planification"
+              : key === "engagement" ? "engagement"
+              : key === "sales" ? "sales"
+              : key === "analytics" ? "analytics"
+              : "cas_simple");
+            var diff = opts.difficulty || "medium";
+            var responseId = DB.nextResponseId++;
+            if (score !== null) {
+              a.tasksGenerated += 1;
+              a.lastTaskAt = new Date();
+              bump(a.byCategory, cat, score);
+              bump(a.byDifficulty, diff, score);
+              var total = 0, wsum = 0;
+              Object.keys(a.byCategory).forEach(function (k2) { total += a.byCategory[k2].count; wsum += a.byCategory[k2].count * a.byCategory[k2].avg; });
+              a.avg = total ? Math.round(wsum / total * 100) / 100 : 0;
+              addEvent(a.name, "job_finished", "Mission exécutée : " + cat + "/" + diff + " — réponse sauvegardée, score " + score.toFixed(2) + "/10.");
+            }
+            var resp = {
+              agent: key, agent_name: a.name, task_id: taskId, response_id: responseId,
+              status: "completed", category: cat, difficulty: diff, response_text: text
+            };
+            if (score !== null) resp.score = score;
+            renderAll();
+            showResponse(resp);
+            return resp;
+          });
+        }
+
+        // ---- test de bout en bout (miroir de scripts/test_live_agents.py) ----
+        function testLive() {
+          ensureAgent("main", true); ensureAgent("veille", true); ensureAgent("strategie", true);
+          if (!DB.system.training_started_at) DB.system.training_started_at = nowIso();
+          setBrandProfile();
+          addEvent("main_agent", "system", "brand_profile mis à jour : SaaS B2B — réseaux LinkedIn, X — objectifs notoriété, leads.");
+          var missions = [
+            ["veille", { task_text: "Surveille cette semaine les conversations autour de la productivité commerciale sur LinkedIn et remonte 3 tendances exploitables pour notre marque.", category: "cas_simple", difficulty: "medium" }],
+            ["veille", { task_text: "Deux signaux contradictoires émergent : forte adoption d'un nouveau format d'un côté, méfiance croissante de l'autre. Analyse et recommande une lecture prudente.", category: "cas_complexes", difficulty: "hard" }],
+            ["veille", { task_text: "Explique la différence entre une tendance de fond et un effet de mode, avec un exemple concret pour un éditeur SaaS B2B.", category: "fondamentaux", difficulty: "easy" }],
+            ["strategie", { task_text: "Propose la stratégie de contenu LinkedIn du mois : piliers, angles et calendrier sur 7 jours, alignés sur la génération de leads.", category: "strategie", difficulty: "medium" }],
+            ["strategie", { task_text: "Prépare le plan de lancement d'une nouvelle offre : messages clés, objections à anticiper, séquence de contenus et KPIs.", category: "strategie", difficulty: "hard" }]
+          ];
+          return missions.reduce(function (p, m) {
+            return p.then(function () { setBusy(m[0], true); return runAgent(m[0], m[1]); })
+                    .then(function () { setBusy(m[0], false); return sleep(200); });
+          }, Promise.resolve()).then(function () {
+            var v = DB.agents.veille, s = DB.agents.strategie;
+            addEvent("veille_insights", "milestone_reached", "Test bout en bout : " + v.tasksGenerated + " tâches de veille exécutées (objectif 11 000).");
+            addEvent("veille_insights", v.avg >= 8 ? "performance_high" : "performance_low", "Évaluation du batch d'init : avg=" + v.avg.toFixed(2) + "/10.");
+            var summary = "== Test bout en bout — résumé ==\n- main_agent : brand_profile mis à jour (SaaS B2B).\n- veille_insights : " + v.tasksGenerated + "/11000 tâches, avg=" + v.avg.toFixed(2) + "\n- strategie_marketing : " + s.tasksGenerated + "/11000 tâches, avg=" + s.avg.toFixed(2) + "\n- Événements en base : " + DB.events.length + "\nOK — les agents sont utilisables en direct (endpoints ou fonctions).";
+            showResponse({ agent: "main", agent_name: "main_agent", task_id: "—", response_id: "—", status: "completed", category: "test", difficulty: "—", response_text: summary });
+            renderAll();
+          });
+        }
+
+        // ---- rendu ----
+        function renderMD(text) {
+          var lines = esc(text).split("\n");
+          var html = "", inUl = false;
+          function closeUl() { if (inUl) { html += "</ul>"; inUl = false; } }
+          lines.forEach(function (line) {
+            var t = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            if (/^## /.test(line)) { closeUl(); html += "<h4 class=\"md-h\">" + t.replace(/^## /, "") + "</h4>"; }
+            else if (/^[-•]\s/.test(line)) { if (!inUl) { html += "<ul>"; inUl = true; } html += "<li>" + t.replace(/^[-•]\s/, "") + "</li>"; }
+            else if (/^\d+\.\s/.test(line)) { if (!inUl) { html += "<ul>"; inUl = true; } html += "<li>" + t.replace(/^\d+\.\s/, "") + "</li>"; }
+            else if (!line.trim()) { closeUl(); }
+            else { closeUl(); html += "<p>" + t + "</p>"; }
+          });
+          closeUl();
+          return html;
+        }
+        function showResponse(resp) {
+          $("ag-response-endpoint").textContent = resp ? "POST /api/agents/" + resp.agent + "/run" : "—";
+          if (!resp) {
+            $("ag-response-md").innerHTML = "<div class=\"ag-empty\">Aucune exécution pour l'instant — lancez une mission ou le test de bout en bout.</div>";
+            $("ag-response-json").textContent = "—";
+            return;
+          }
+          $("ag-response-md").innerHTML = renderMD(resp.response_text);
+          var copy = JSON.parse(JSON.stringify(resp));
+          if (copy.response_text && copy.response_text.length > 160) copy.response_text = copy.response_text.slice(0, 160) + " …";
+          $("ag-response-json").textContent = JSON.stringify(copy, null, 2);
+        }
+        function renderFleet() {
+          var el = $("ag-fleet");
+          var defs = ORDER.filter(function (k) { return DB.agents[k]; });
+          var extras = Object.keys(DB.agents).filter(function (k) { return ORDER.indexOf(k) < 0; }).sort();
+          var keys = defs.concat(extras);
+          var html = "";
+          keys.forEach(function (k) {
+            var a = DB.agents[k];
+            var def = AGENT_DEFS[k];
+            var tone = def ? def.tone : "zinc";
+            var ini = def ? def.ini : (a.name.slice(0, 2).toUpperCase());
+            var pct = a.tasksTarget ? Math.round(100 * a.tasksGenerated / a.tasksTarget) : 0;
+            html += "<div class=\"ag-agent-item\" id=\"ag-item-" + k + "\">" +
+              "<div style=\"display:flex;gap:.625rem;align-items:flex-start\">" +
+              "<span class=\"agent-av\"><span class=\"ini tone-" + tone + "\">" + ini + "</span></span>" +
+              "<div style=\"flex:1;min-width:0\">" +
+              "<div class=\"a-name\"><span class=\"nm\" style=\"font-family:ui-monospace,monospace;font-size:.75rem\">" + esc(a.name) + "</span>" +
+              (a.placeholder ? "" : "<span class=\"ag-ver\">" + esc(a.version) + "</span>") + "</div>" +
+              "<p class=\"a-role\">" + esc(a.role) + "</p>" +
+              "<div class=\"ag-progress-bar\"><i style=\"width:" + pct + "%\"></i></div>" +
+              "<div class=\"ag-progline\">" + a.tasksGenerated + "/" + a.tasksTarget + " · avg " + a.avg.toFixed(1) + " · " + rel(a.lastTaskAt) + "</div>" +
+              "</div></div><div class=\"prog\"><i></i></div></div>";
+          });
+          if (!keys.length) {
+            html = "<div class=\"ag-empty\">Aucun agent enregistré.<br/>Lancez « Init minimale » (scripts/init_minimal.py).</div>";
+          } else {
+            var specKeys = ["createur", "publishing", "engagement", "sales", "analytics"];
+            var missing = specKeys.filter(function (k2) { return !DB.agents[k2]; }).map(function (k2) { return AGENT_DEFS[k2].name; });
+            if (missing.length) {
+              var label = missing.length > 2
+                ? missing.slice(0, 2).join(", ") + " et " + (missing.length - 2) + " autres s'enregistreront automatiquement à leur première exécution (auto-register de BaseAgent)."
+                : missing.join(" et ") + " s'enregistreront automatiquement à leur première exécution (auto-register de BaseAgent).";
+              html += "<div class=\"ag-ghost\">" + esc(label) + "</div>";
+            }
+          }
+          el.innerHTML = html;
+        }
+        function renderState() {
+          var el = $("ag-state");
+          var s = DB.system;
+          if (!s.brand_profile) {
+            el.innerHTML = "<div class=\"ag-empty\">Non initialisé — lancez « Init minimale » ou le test de bout en bout (system_state, id = 1).</div>";
+            return;
+          }
+          var p = s.brand_profile;
+          el.innerHTML =
+            "<div class=\"ag-kv\"><span class=\"k\">Secteur</span><span class=\"v\">" + esc(p.sector) + "</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Type</span><span class=\"v\">" + esc(p.type) + "</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Réseaux</span><span class=\"v\">" + esc(p.social_networks.join(", ")) + "</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Objectifs</span><span class=\"v\">" + esc(p.business_objectives.join(", ")) + "</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Brand voice</span><span class=\"v\">« " + esc(p.brand_voice) + " »</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Entraînement démarré</span><span class=\"v\">" + rel(s.training_started_at) + "</span></div>" +
+            "<div class=\"ag-kv\"><span class=\"k\">Dernière mise à jour</span><span class=\"v\">" + rel(s.last_updated_at) + "</span></div>";
+        }
+        function renderMetrics() {
+          var el = $("ag-metrics");
+          var keys = Object.keys(DB.agents);
+          if (!keys.length) { el.innerHTML = "<div class=\"ag-empty\">Aucun agent enregistré.</div>"; return; }
+          el.innerHTML = keys.map(function (k) {
+            var a = DB.agents[k];
+            var pct = a.tasksTarget ? Math.round(100 * a.tasksGenerated / a.tasksTarget) : 0;
+            var cats = Object.keys(a.byCategory).map(function (c) {
+              var e = a.byCategory[c];
+              return "<span class=\"ag-mchip\">" + esc(c) + " " + e.count + " · " + e.avg.toFixed(1) + "</span>";
+            }).join("");
+            return "<div class=\"ag-mrow\">" +
+              "<div style=\"display:flex;justify-content:space-between;gap:.5rem;align-items:baseline\"><span class=\"nm\">" + esc(a.name) + "</span><span class=\"v\">" + a.tasksGenerated + "/" + a.tasksTarget + " · avg " + a.avg.toFixed(1) + "</span></div>" +
+              "<div class=\"ag-progress-bar\"><i style=\"width:" + pct + "%\"></i></div>" +
+              (cats ? "<div class=\"ag-mchips\">" + cats + "</div>" : "") +
+              "</div>";
+          }).join("");
+        }
+        var EV_COLORS = { instructions_updated: "indigo", milestone_reached: "emerald", performance_high: "green", performance_low: "amber", job_started: "zinc", job_finished: "zinc", system: "primary", error: "rose" };
+        function renderEvents() {
+          var el = $("ag-events");
+          $("ag-evcount").textContent = DB.events.length;
+          if (!DB.events.length) {
+            el.innerHTML = "<div class=\"ag-empty\" style=\"padding:1.5rem 1rem\">Aucun événement — lancez une action pour alimenter le journal (events).</div>";
+            return;
+          }
+          el.innerHTML = DB.events.map(function (ev) {
+            var dot = EV_COLORS[ev.type] || "zinc";
+            return "<div class=\"ag-ev\">" +
+              "<span class=\"ev-dot dot-" + dot + "\"></span>" +
+              "<div style=\"flex:1;min-width:0\">" +
+              "<div style=\"display:flex;align-items:baseline;gap:.5rem\"><span class=\"ev-who\">" + (ev.agent ? esc(ev.agent) : "système") + "</span><span class=\"ev-type\">" + esc(ev.type) + "</span></div>" +
+              "<p class=\"ev-details\">" + esc(ev.details) + "</p>" +
+              "</div>" +
+              "<span class=\"ev-when\">" + rel(ev.ts) + "</span>" +
+              "</div>";
+          }).join("");
+        }
+        function setBusy(key, on) {
+          var el = $("ag-item-" + key);
+          if (el) el.classList.toggle("busy", on);
+        }
+        function renderAll() { renderFleet(); renderState(); renderMetrics(); renderEvents(); }
+
+        // ---- console : presets + exécution ----
+        var DEF_CATEGORY = { main: "commande", veille: "cas_simple", strategie: "strategie", createur: "contenu", publishing: "planification", engagement: "engagement", sales: "sales", analytics: "analytics" };
+        var PRESETS = {
+          main: [
+            { label: "STATUS:all", text: "STATUS:all", diff: "medium" },
+            { label: "REGISTER_AGENT:sales_lead", text: "REGISTER_AGENT:sales_lead:11000", diff: "medium" },
+            { label: "GENERATE_TASKS:veille_insights:500", text: "GENERATE_TASKS:veille_insights:500", diff: "medium" },
+            { label: "Demande libre", text: "Que recommandes-tu de lancer cette semaine pour nourrir la notoriété ?", diff: "medium" }
+          ],
+          veille: [
+            { label: "3 tendances LinkedIn", text: "Surveille cette semaine les conversations autour de la productivité commerciale sur LinkedIn et remonte 3 tendances exploitables pour notre marque.", diff: "medium" },
+            { label: "Signaux contradictoires", text: "Deux signaux contradictoires émergent : forte adoption d'un nouveau format d'un côté, méfiance croissante de l'autre. Analyse les deux et recommande une lecture prudente.", diff: "hard" },
+            { label: "Douleurs clients", text: "Identifie les douleurs clients exprimées en commentaires sur LinkedIn à propos de nos délais d'onboarding et traduis-les en arguments de vente.", diff: "easy" }
+          ],
+          strategie: [
+            { label: "Stratégie LinkedIn du mois", text: "Propose la stratégie de contenu LinkedIn du mois : piliers, angles et calendrier sur 7 jours, alignés sur la génération de leads.", diff: "medium" },
+            { label: "Plan de lancement d'offre", text: "Prépare le plan de lancement d'une nouvelle offre : messages clés, objections à anticiper, séquence de contenus et KPIs.", diff: "hard" }
+          ],
+          createur: [
+            { label: "Post LinkedIn — reporting", text: "Rédige un post LinkedIn pour annoncer notre nouvelle fonctionnalité de reporting, ton pro & friendly, avec hooks et CTA.", diff: "medium" },
+            { label: "Carrousel adoption", text: "Écris le contenu d'un carrousel « checklist d'adoption en 30 jours » : 8 slides, avec légende et hashtags.", diff: "medium" }
+          ],
+          publishing: [
+            { label: "5 posts sur 2 semaines", text: "Planifie ces 5 posts LinkedIn sur 2 semaines (annonce reporting, cas client, tips productivité, webinar, UGC) : dates, créneaux justifiés, statuts.", diff: "medium" },
+            { label: "Semaine de lancement", text: "Construis le calendrier de publication de la semaine de lancement : 6 créneaux sur LinkedIn + X, avec checklist pré-publication.", diff: "hard" }
+          ],
+          engagement: [
+            { label: "Répondre aux commentaires", text: "Traite les commentaires et mentions de la semaine : propose les réponses en brand voice, le triage et les escalades à remonter.", diff: "medium" },
+            { label: "Crise onboarding", text: "3 plaintes onboarding simultanées sur LinkedIn : propose la réponse publique, le message privé et l'escalade support humain.", diff: "hard" }
+          ],
+          sales: [
+            { label: "Qualifier 3 leads", text: "Qualifie ces 3 leads LinkedIn (VP Sales 120 employés, consultant indépendant, CTO 800 employés en essai) et propose les prochaines étapes.", diff: "medium" },
+            { label: "Relance de démo", text: "Prépare la relance J+3 d'un prospect qui n'a pas répondu à la demande de démo : message, objections probables, timing.", diff: "easy" }
+          ],
+          analytics: [
+            { label: "Bilan du mois", text: "Analyse la performance du mois (portée, engagement, leads par canal) et recommande les optimisations priorisées.", diff: "medium" },
+            { label: "Anomalie portée", text: "La portée a chuté de 40 % la semaine dernière sur X : analyse les causes probables et propose un plan de vérification.", diff: "hard" }
+          ]
+        };
+
+        var selKey = "veille";
+        function renderEndpoint() { $("ag-endpoint").textContent = "POST /api/agents/" + selKey + "/run"; }
+        function updatePresets() {
+          var presets = PRESETS[selKey];
+          $("ag-presets").innerHTML = presets.map(function (p, i) {
+            return "<button type=\"button\" class=\"ag-preset\" data-i=\"" + i + "\">" + esc(p.label) + "</button>";
+          }).join("");
+          $("ag-category").value = DEF_CATEGORY[selKey];
+        }
+
+        $("ag-agent").addEventListener("change", function () {
+          selKey = this.value;
+          renderEndpoint();
+          updatePresets();
+        });
+        $("ag-presets").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest(".ag-preset") : null;
+          if (!b) return;
+          var p = PRESETS[selKey][+b.getAttribute("data-i")];
+          if (!p) return;
+          $("ag-mission").value = p.text;
+          $("ag-difficulty").value = p.diff;
+        });
+        $("ag-mission").addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") $("ag-run").click();
+        });
+        $("ag-run").addEventListener("click", function () {
+          var mission = $("ag-mission").value.trim();
+          if (!mission) { $("ag-mission").focus(); return; }
+          var btn = this;
+          btn.disabled = true;
+          btn.textContent = "Exécution…";
+          setBusy(selKey, true);
+          runAgent(selKey, {
+            task_text: mission,
+            context: { sector: TEST_PROFILE.sector, social_networks: TEST_PROFILE.social_networks, business_objectives: TEST_PROFILE.business_objectives, brand_voice: TEST_PROFILE.brand_voice },
+            category: $("ag-category").value.trim() || DEF_CATEGORY[selKey],
+            difficulty: $("ag-difficulty").value
+          }).then(function () {
+            btn.disabled = false;
+            btn.textContent = "Exécuter";
+            setBusy(selKey, false);
+          });
+        });
+        $("ag-init").addEventListener("click", initMinimal);
+        $("ag-test").addEventListener("click", function () {
+          var btn = this;
+          btn.disabled = true;
+          btn.textContent = "Exécution…";
+          testLive().then(function () {
+            btn.disabled = false;
+            btn.textContent = "Test de bout en bout";
+          });
+        });
+        $("ag-reset").addEventListener("click", function () {
+          DB.agents = {};
+          DB.system = { brand_profile: null, training_started_at: null, last_updated_at: null };
+          DB.events = [];
+          DB.nextTaskId = 1; DB.nextEventId = 1; DB.nextResponseId = 1; DB.seq = 0; DB.pendingVeille = 0;
+          showResponse(null);
+          renderAll();
+        });
+
+        // ============================================================
+        // Boutons Landing + Dashboard (tout doit répondre)
+        // ============================================================
+        $("btn-brand").addEventListener("click", function () { setView("landing"); window.scrollTo(0, 0); });
+        $("btn-login").addEventListener("click", function () { setView("dash"); });
+        $("btn-open-dash").addEventListener("click", function () { setView("dash"); });
+        $("btn-hero-cta").addEventListener("click", function () { setView("dash"); });
+        $("btn-cta-dash").addEventListener("click", function () { setView("dash"); });
+        $("btn-how").addEventListener("click", function () {
+          if (!body.classList.contains("view-landing")) setView("landing");
+          setTimeout(function () {
+            document.getElementById("how-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        });
+
+        // --- Dashboard : filtre de la flotte ---
+        var dashFilter = "all";
+        var dashChips = document.querySelectorAll(".dash .chips .chip");
+        dashChips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            dashFilter = chip.getAttribute("data-filter") || "all";
+            dashChips.forEach(function (c) { c.classList.toggle("active", c === chip); });
+            applyDashFilter();
+          });
+        });
+        function applyDashFilter() {
+          document.querySelectorAll(".dash .roster .agent-row").forEach(function (row) {
+            var st = row.getAttribute("data-status");
+            row.style.display = (dashFilter === "all" || st === dashFilter) ? "" : "none";
+          });
+        }
+
+        // --- Dashboard : profil opérateur (bouton OP) ---
+        $("dash-user").addEventListener("click", function () {
+          var t = this.querySelector(".who-text");
+          if (t) t.style.display = (t.style.display === "none" || !t.style.display) ? "inline" : "none";
+        });
+
+        // --- Dashboard : nouvel agent (modale) ---
+        var TONES = ["indigo", "teal", "amber", "rose"];
+        var toneIdx = 0;
+        $("btn-new-agent").addEventListener("click", function () {
+          $("modal-new-agent").classList.remove("hidden");
+          $("na-name").focus();
+        });
+        function closeNewAgent() {
+          $("modal-new-agent").classList.add("hidden");
+          ["na-name", "na-role", "na-desc"].forEach(function (id) { $(id).value = ""; });
+        }
+        $("na-cancel").addEventListener("click", closeNewAgent);
+        $("na-close").addEventListener("click", closeNewAgent);
+        $("modal-new-agent").addEventListener("click", function (e) { if (e.target === this) closeNewAgent(); });
+        $("na-submit").addEventListener("click", function () {
+          var name = $("na-name").value.trim();
+          if (!name) { $("na-name").focus(); return; }
+          var role = $("na-role").value.trim() || "Nouvel agent";
+          var desc = $("na-desc").value.trim() || "";
+          var ini = name.slice(0, 2).toUpperCase();
+          var tone = TONES[toneIdx++ % TONES.length];
+          var row = document.createElement("div");
+          row.className = "agent-row";
+          row.setAttribute("data-status", "available");
+          row.innerHTML =
+            "<span class=\"agent-av\"><span class=\"ini tone-" + tone + "\">" + esc(ini) + "</span><span class=\"status-dot dot-emerald\"></span></span>" +
+            "<div style=\"flex:1;min-width:0\">" +
+            "<div class=\"a-name\"><span class=\"nm\">" + esc(name) + "</span></div>" +
+            "<p class=\"a-role\">" + esc(role) + "</p>" +
+            (desc ? "<p class=\"a-desc\">" + esc(desc) + "</p>" : "") +
+            "</div>";
+          document.querySelector(".dash .roster").appendChild(row);
+          var allChip = document.querySelector('.dash .chips .chip[data-filter="all"] .n');
+          var availChip = document.querySelector('.dash .chips .chip[data-filter="available"] .n');
+          if (allChip) allChip.textContent = (parseInt(allChip.textContent || "0", 10) || 0) + 1;
+          if (availChip) availChip.textContent = (parseInt(availChip.textContent || "0", 10) || 0) + 1;
+          closeNewAgent();
+          applyDashFilter();
+        });
+
+        // --- Dashboard : conversation simulée ---
+        var MARK_SVG = "<svg class=\"brand-mark whoav\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#4f46e5\"/><g stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"2.4\" stroke-linecap=\"round\"><line x1=\"32\" y1=\"32\" x2=\"32\" y2=\"19\"/><line x1=\"32\" y1=\"32\" x2=\"21.2\" y2=\"43.2\"/><line x1=\"32\" y1=\"32\" x2=\"42.8\" y2=\"43.2\"/></g><g fill=\"#ffffff\"><circle cx=\"32\" cy=\"32\" r=\"4.6\"/><circle cx=\"32\" cy=\"19\" r=\"3.1\"/><circle cx=\"21.2\" cy=\"43.2\" r=\"3.1\"/><circle cx=\"42.8\" cy=\"43.2\" r=\"3.1\"/></g></svg>";
+        var DASH_REPLIES = [
+          "C'est noté. Je planifie la mission et je la répartis dans la flotte.",
+          "Parfait. Orion peut s'en charger — je lui transmets la consigne.",
+          "Compris. Plume est idéale pour ce contenu — mission en route.",
+          "Bien reçu. Vigie surveille ce sujet — je lui confie l'analyse.",
+          "Je m'en occupe : ordre préparé, je le confie à l'agent le plus adapté."
+        ];
+        function dashReply(text) {
+          var lower = text.toLowerCase();
+          if (lower.indexOf("orion") > -1) return "C'est parti. Orion s'en occupe.";
+          if (lower.indexOf("plume") > -1) return "Très bien. Plume s'y met dès maintenant.";
+          if (lower.indexOf("vigie") > -1) return "Vigie est sur le coup — veille lancée.";
+          return DASH_REPLIES[Math.floor(Math.random() * DASH_REPLIES.length)];
+        }
+        function dashSend() {
+          var input = $("dash-composer");
+          var text = input.value.trim();
+          if (!text) return;
+          input.value = "";
+          var thread = document.querySelector(".dash .thread");
+          var now = new Date();
+          var hm = (now.getHours() < 10 ? "0" : "") + now.getHours() + ":" + (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+          var userMsg = document.createElement("div");
+          userMsg.className = "msg user";
+          userMsg.innerHTML = "<div><div class=\"bubble user\">" + esc(text) + "</div><p class=\"meta-line\" style=\"text-align:right\">Vous · " + hm + "</p></div>";
+          thread.appendChild(userMsg);
+          thread.scrollTop = thread.scrollHeight;
+          setTimeout(function () {
+            var agentMsg = document.createElement("div");
+            agentMsg.className = "row";
+            agentMsg.innerHTML = MARK_SVG + "<div><div class=\"bubble agent\">" + esc(dashReply(text)) + "</div><p class=\"meta-line\">Agent principal · " + hm + "</p></div>";
+            thread.appendChild(agentMsg);
+            thread.scrollTop = thread.scrollHeight;
+          }, 700);
+        }
+        $("dash-send").addEventListener("click", dashSend);
+        $("dash-composer").addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); dashSend(); }
+        });
+
+        // Ouverture directe de la vue Agents IA (utilisée par NexusAgents.exe)
+        if (window.location.hash === "#agents") setView("agents");
+
+        renderEndpoint();
+        updatePresets();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
