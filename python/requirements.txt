@@ -1,0 +1,10 @@
+# Client LLM par défaut (facultatif en mode mock hors-ligne)
+openai>=1.30
+
+# Track DB (agents/, db/, scripts/) — SQLAlchemy + PostgreSQL
+sqlalchemy>=1.4.24,<3
+psycopg[binary]>=3.1
+
+# API dashboard (api/) — endpoints JSON pour le dashboard
+fastapi>=0.110
+uvicorn[standard]>=0.29
